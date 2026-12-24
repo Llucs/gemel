@@ -10,6 +10,12 @@ import java.net.IDN
 import java.net.URI
 import java.util.Locale
 
+/**
+ * Inert metadata extracted from a model response.
+ *
+ * @property artifacts Parsed objects, identified by a `type` field. See the behavior guide for suggestions.
+ * @property issues Bounded diagnostic entries for recognized markup problems; this is not an HTML validity report.
+ */
 data class RichContent(val artifacts: List<Map<String, Any?>>, val issues: List<Map<String, String>>)
 
 private val tags = setOf("image", "templatewidget", "generatewidget", "followup")
@@ -210,8 +216,15 @@ private const val ATTRIBUTE_DOUBLE_QUOTED_GROUP = 2
 private const val ATTRIBUTE_SINGLE_QUOTED_GROUP = 3
 private const val ATTRIBUTE_UNQUOTED_GROUP = 4
 
-/** Parses model markup as data only. Does not render HTML, run code, or load assets. */
-fun parseRichContent(text: String): RichContent = RichContentParser(text).parse()
+/**
+ * Parses supported markup in [text] as data without modifying the string, running code or fetching assets.
+ * @return Recognized artifacts and any bounded parser diagnostics.
+ */
+fun parseRichContent(text: String): RichContent {
+    val parsed = RichContentParser(text).parse()
+    val suggestions = suggestionArtifacts(text).take(MAX_RICH_ARTIFACTS - parsed.artifacts.size)
+    return if (suggestions.isEmpty()) parsed else parsed.copy(artifacts = parsed.artifacts + suggestions)
+}
 
 private class RichContentParser(private val text: String) {
     private val artifacts = mutableListOf<Map<String, Any?>>()

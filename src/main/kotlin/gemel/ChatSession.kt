@@ -5,7 +5,14 @@ import java.time.Duration
 
 private const val TURN_METADATA_FIELDS = 3
 
-/** Stores one conversation and commits a turn only after generation succeeds. */
+/**
+ * Stores one conversation and commits a turn only after generation succeeds. Create with [GeminiBackend.newChat].
+ *
+ * @property model Default model for new turns.
+ * @property temporary Temporary-mode option passed to each request.
+ * @property ttl Idle lifetime before state is cleared on the next request; `null` disables expiry.
+ * @property maxTurns Maximum committed turns before [reset] is required; `null` disables the limit.
+ */
 class ChatSession
 internal constructor(
     private val client: GeminiBackend,
@@ -26,18 +33,26 @@ internal constructor(
     private var active = System.nanoTime()
     private var inFlight = false
 
+    /** Committed continuation state. An in-flight stream does not change it. */
     @get:Synchronized
     val turn
         get() = state
 
+    /** Committed conversation, response and candidate IDs, in that order. */
     @get:Synchronized
     val metadata
         get() = listOf(state.cid, state.rid, state.rcid)
 
+    /** Last successful result, or `null` after creation, reset or detected expiry. */
     @get:Synchronized
     val lastOutput
         get() = last
 
+    /**
+     * Clears local state without deleting anything at the backend.
+     *
+     * @throws GeminiError if called while a stream is in progress.
+     */
     @Synchronized
     fun reset() {
         if (inFlight) throw GeminiError("Cannot reset chat session while a request is in progress")
@@ -67,6 +82,15 @@ internal constructor(
         return result
     }
 
+    /**
+     * Generates a reply and commits continuation only after success.
+     *
+     * @param prompt Plain text to send.
+     * @param model Turn override; an empty value uses the session model.
+     * @param attachments Validated files or images.
+     * @param onDelta Optional callback for original text deltas.
+     * @throws GeminiError for an active stream, exhausted turn limit or backend failure.
+     */
     fun generate(
         prompt: String,
         model: String = this.model,
@@ -95,9 +119,11 @@ internal constructor(
         }
     }
 
+    /** Generates from a JSON message array. Only pass trusted local attachment paths. */
     fun generate(messages: JsonArray, model: String = this.model, onDelta: ((String) -> Unit)? = null): ModelOutput =
         prepareMessages(messages, allowLocal = true).let { generate(it.prompt, model, it.attachments, onDelta) }
 
+    /** Combines attachments in the JSON messages with explicit [attachments] for this turn. */
     fun generate(
         messages: JsonArray,
         attachments: List<Attachment>,
@@ -127,10 +153,14 @@ internal constructor(
         onDelta: (String) -> Unit
     ): ModelOutput = generate(prompt, model, attachments, onDelta)
 
+    /** Streams raw deltas from JSON messages, with local paths enabled. Returns the final [ModelOutput]. */
     fun stream(messages: JsonArray, model: String = this.model, onDelta: (String) -> Unit): ModelOutput =
         generate(messages, model, onDelta)
 
-    /** Uses the selected candidate ID for the next turn and updates the retained result. */
+    /**
+     * Selects a position in [ModelOutput.candidates] for the next turn and updates the retained result.
+     * @throws GeminiError if there is no result or [index] is not a candidate position.
+     */
     @Synchronized
     fun chooseCandidate(index: Int): Candidate {
         val result = last?.takeIf { it.candidates.isNotEmpty() } ?: throw GeminiError("No response to choose from")

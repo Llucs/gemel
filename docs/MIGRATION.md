@@ -1,12 +1,12 @@
 # Migrating to Gemel
 
-Gemel is a Kotlin library for JVM and Android. Gemini Web is its upstream service, not the project name. Gemel 0.2.1 retains the 0.2.0 public API and behavior. The migration steps below apply when upgrading from 0.1.x; an existing 0.2.0 consumer only needs to change its dependency coordinates.
+Gemel is a Kotlin library for JVM and Android. Gemini Web is its upstream service, not the project name. Gemel 0.2.2 retains the 0.2.x signatures and adds an `elicitation_group` artifact type plus an optional `suggestionDisplayText` helper. Raw response text and deltas are unchanged. The migration steps below apply when upgrading from 0.1.x. Existing 0.2.x consumers can update the dependency version without a call-site migration.
 
 | Surface | Current name |
 |---|---|
 | Kotlin and Java package | `gemel`, for example `import gemel.GeminiGuest` |
-| JVM artifact | `io.gemel:gemel-kotlin:0.2.1` |
-| Android artifact | `io.gemel:gemel-android:0.2.1` |
+| JVM artifact | `io.gemel:gemel-kotlin:0.2.2` |
+| Android artifact | `io.gemel:gemel-android:0.2.2` |
 | JVM executable | `build/install/gemel-kotlin/bin/gemel-kotlin` or its `.bat` counterpart |
 | Android sample application ID | `gemel.example` |
 

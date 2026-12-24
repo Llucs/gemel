@@ -1,0 +1,165 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "io.gemel",
+    "module": "gemel-android",
+    "version": "0.2.2",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "8.14.3"
+    }
+  },
+  "variants": [
+    {
+      "name": "releaseVariantReleaseApiPublication",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.libraryelements": "aar",
+        "org.gradle.usage": "java-api"
+      },
+      "dependencies": [
+        {
+          "group": "com.google.code.gson",
+          "module": "gson",
+          "version": {
+            "requires": "2.13.2"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.1.21"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "gemel-android-0.2.2.aar",
+          "url": "gemel-android-0.2.2.aar",
+          "size": 357390,
+          "sha512": "24f446693c45444df69f082e40f4fe72582f8844b1568138cc11c55006e75114bc01198a260f2303f9c3f3ca769d4cdd9a2bc7997e706f7a450224e73f708071",
+          "sha256": "3a82e12a56d1707287907cf8623980c2b896b7b64ddde3e6f1ce9a84eee42770",
+          "sha1": "b11f9edef5777a5ea2c431316e3e3fd3b3ed76c7",
+          "md5": "ce5e218362996c7d632be90a0a503dfa"
+        }
+      ]
+    },
+    {
+      "name": "releaseVariantReleaseRuntimePublication",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.libraryelements": "aar",
+        "org.gradle.usage": "java-runtime"
+      },
+      "dependencies": [
+        {
+          "group": "com.github.luben",
+          "module": "zstd-jni",
+          "version": {
+            "requires": "1.5.7-4"
+          },
+          "excludes": [
+            {
+              "group": "*",
+              "module": "*"
+            }
+          ],
+          "thirdPartyCompatibility": {
+            "artifactSelector": {
+              "name": "zstd-jni",
+              "type": "aar",
+              "extension": "aar"
+            }
+          }
+        },
+        {
+          "group": "com.squareup.okhttp3",
+          "module": "okhttp",
+          "version": {
+            "requires": "4.12.0"
+          }
+        },
+        {
+          "group": "org.apache.commons",
+          "module": "commons-compress",
+          "version": {
+            "requires": "1.28.0"
+          }
+        },
+        {
+          "group": "org.jsoup",
+          "module": "jsoup",
+          "version": {
+            "requires": "1.21.1"
+          }
+        },
+        {
+          "group": "io.ktor",
+          "module": "ktor-server-cio",
+          "version": {
+            "requires": "3.2.3"
+          }
+        },
+        {
+          "group": "org.tukaani",
+          "module": "xz",
+          "version": {
+            "requires": "1.10"
+          }
+        },
+        {
+          "group": "com.google.code.gson",
+          "module": "gson",
+          "version": {
+            "requires": "2.13.2"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.1.21"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "gemel-android-0.2.2.aar",
+          "url": "gemel-android-0.2.2.aar",
+          "size": 357390,
+          "sha512": "24f446693c45444df69f082e40f4fe72582f8844b1568138cc11c55006e75114bc01198a260f2303f9c3f3ca769d4cdd9a2bc7997e706f7a450224e73f708071",
+          "sha256": "3a82e12a56d1707287907cf8623980c2b896b7b64ddde3e6f1ce9a84eee42770",
+          "sha1": "b11f9edef5777a5ea2c431316e3e3fd3b3ed76c7",
+          "md5": "ce5e218362996c7d632be90a0a503dfa"
+        }
+      ]
+    },
+    {
+      "name": "releaseVariantReleaseSourcePublication",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "gemel-android-0.2.2-sources.jar",
+          "url": "gemel-android-0.2.2-sources.jar",
+          "size": 72964,
+          "sha512": "6008fddc44c70860d0a4324f73df480631fe10db3d346c302f75191f8520bd5c5253201b6be6d47d25a6fffd156f70a0081c8c85ee4e746005094dfa99c8a620",
+          "sha256": "668a5f8f3c6d2a07bcac0ec52065a44c120c69eb76d21778891baf87ea254283",
+          "sha1": "e2f7e916877586fc31fdf9c3599624bab5254bc4",
+          "md5": "5e620dc1543b8c93a420daf46296b097"
+        }
+      ]
+    }
+  ]
+}

@@ -36,7 +36,15 @@ private const val STREAM_BUFFER_BYTES = 8192
 private const val SERVER_BUSY_JSON =
     """{"error":{"message":"Server busy","type":"upstream_error","param":null,"code":null}}"""
 
-/** Authenticated HTTP/1.1 listener for the Android app process. It never binds outside IPv4 loopback. */
+/**
+ * Authenticated HTTP/1.1 listener included in the Android artifact. Binds only to IPv4 loopback.
+ *
+ * @param policy HTTP policy with at least one valid local adapter API key.
+ * @param backend Model backend used by this listener.
+ * @param port TCP port, or zero to allocate a free port at start.
+ * @param workers Maximum concurrent exchanges, from 1 through 32; excess requests receive HTTP 503.
+ * @throws IllegalArgumentException for an invalid port, worker count, or authentication policy.
+ */
 class EmbeddedOpenAiServer(
     policy: OpenAiPolicy,
     backend: GeminiBackend = GeminiGuest(),
@@ -72,6 +80,11 @@ class EmbeddedOpenAiServer(
             }
         }
 
+    /**
+     * Starts serving without blocking for the server lifetime and returns this listener.
+     *
+     * @throws IllegalStateException if the listener was closed.
+     */
     @Synchronized
     fun start(): EmbeddedOpenAiServer {
         check(!closed.get()) { "server is closed" }
@@ -87,12 +100,18 @@ class EmbeddedOpenAiServer(
         return this
     }
 
+    /**
+     * Actual port after [start], including any allocated port.
+     *
+     * @throws IllegalStateException if the listener is not running.
+     */
     val port: Int
         get() {
             check(started.get() && !closed.get()) { "server is not running" }
             return runBlocking { listener.engine.resolvedConnectors().single().port }
         }
 
+    /** Stops the listener and releases its resources. A closed listener cannot be restarted. */
     @Synchronized
     override fun close() {
         if (closed.compareAndSet(false, true) && started.get())

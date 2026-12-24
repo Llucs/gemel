@@ -17,9 +17,13 @@ import java.util.Base64
 import java.util.Collections
 import java.util.Locale
 
+/** Maximum decoded size of each image, in bytes. */
 const val MAX_IMAGE_BYTES = 20 * 1024 * 1024
+/** Maximum bytes per file and across non-image files in one request (100 MiB). */
 const val MAX_ATTACHMENT_BYTES = 100 * 1024 * 1024
+/** Maximum number of images in one request. */
 const val MAX_IMAGES_PER_REQUEST = 16
+/** Maximum number of non-image files after archive expansion in one request. */
 const val MAX_FILES_PER_REQUEST = 10
 
 private const val MAX_FILENAME_CHARS = 200
@@ -87,7 +91,13 @@ private fun readZipMember(zip: ZipFile, entry: ZipArchiveEntry): ByteArray {
     }
 }
 
-/** Validated data. Input and returned byte arrays are independent copies. */
+/**
+ * Validated request input. Use the companion factories. Input and returned byte arrays are independent copies.
+ *
+ * @property filename Sanitized name sent with the attachment, without its local path.
+ * @property mimeType Detected MIME type.
+ * @property attachmentType Classification used when preparing requests, including `image` or `archive`.
+ */
 class Attachment
 private constructor(
     val filename: String,
@@ -95,17 +105,26 @@ private constructor(
     private val content: ByteArray,
     val attachmentType: String,
 ) {
+    /** Validated content length in bytes. */
     val size: Int
         get() = content.size
 
+    /** Returns a fresh copy. Changing the array does not change the attachment. */
     fun bytes(): ByteArray = content.copyOf()
 
     internal fun writeTo(sink: okio.BufferedSink) {
         sink.write(content)
     }
 
+    /** Reads and validates archive members in memory, with the default expansion limit. */
     fun expandZip(): List<Attachment> = expandZip(MAX_ATTACHMENT_BYTES)
 
+    /**
+     * Reads validated members without writing files. Nested archives are not supported.
+     *
+     * @param maxExpandedBytes Total expanded bytes allowed, from 1 to [MAX_ATTACHMENT_BYTES].
+     * @throws IllegalArgumentException if this is not a supported archive or a bound is exceeded.
+     */
     fun expandZip(maxExpandedBytes: Int): List<Attachment> {
         require(maxExpandedBytes in 1..MAX_ATTACHMENT_BYTES) { "invalid ZIP expansion byte limit" }
         return buildList { visitZipMembers(MAX_FILES_PER_REQUEST, maxExpandedBytes, false, ::add) }
@@ -180,6 +199,13 @@ private constructor(
     }
 
     companion object {
+        /**
+         * Creates an attachment from a defensive copy of [bytes].
+         *
+         * @param filename Display name and extension used for format checks; path components are discarded.
+         * @param mimeType Optional declared type, which must match the detected format.
+         * @throws IllegalArgumentException for invalid content, name, MIME type or size.
+         */
         fun of(filename: String, bytes: ByteArray, mimeType: String? = null): Attachment {
             val name = safeFilename(filename)
             require(bytes.isNotEmpty()) { "attachment is empty" }
@@ -194,12 +220,23 @@ private constructor(
             return Attachment(name, actual, data, type)
         }
 
+        /**
+         * Reads and validates a trusted local [path]. The default upload name comes from the path.
+         *
+         * @throws IllegalArgumentException if the file cannot be read or validated.
+         */
         fun file(
             path: Path,
             filename: String = path.fileName.toString(),
             mimeType: String? = null,
         ) = of(filename, local(path, MAX_ATTACHMENT_BYTES), mimeType)
 
+        /**
+         * Decodes a base64 file data URI. [mimeType], when present, must agree with the URI and content.
+         *
+         * @param filename Optional upload name; otherwise derive an extension from the declared type.
+         * @throws IllegalArgumentException if decoding or validation fails.
+         */
         fun fromDataUri(
             uri: String,
             filename: String? = null,
@@ -213,11 +250,13 @@ private constructor(
             return of(filename ?: "attachment.$ext", data, uriMime)
         }
 
+        /** Detects and validates an image copied from [bytes]. Uses a generated name if [filename] is omitted. */
         fun image(bytes: ByteArray, filename: String? = null): Attachment {
             val mime = AttachmentImageFormats.requireMime(bytes)
             return of(filename ?: "input_${uid()}.${AttachmentImageFormats.extension(mime)}", bytes, mime)
         }
 
+        /** Decodes a base64 image URI and requires the declared type to match its content. */
         fun imageDataUri(uri: String): Attachment {
             val (bytes, declared) = decodeUri(uri, MAX_IMAGE_BYTES, true)
             require(AttachmentImageFormats.requireMime(bytes) == declared) {
@@ -226,9 +265,11 @@ private constructor(
             return image(bytes)
         }
 
+        /** Reads a trusted local image [path] under the image-specific size limit. */
         fun imageFile(path: Path): Attachment =
             image(local(path, MAX_IMAGE_BYTES), path.fileName.toString())
 
+        /** Downloads and validates a public HTTP(S) image. This blocks and does not follow redirects. */
         fun imageUrl(url: String): Attachment = image(downloadAttachmentImage(url))
     }
 }

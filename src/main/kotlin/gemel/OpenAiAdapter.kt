@@ -23,22 +23,36 @@ import kotlin.math.ceil
 
 /** A transport supplies one request and an output stream that becomes writable after [begin]. */
 interface AdapterExchange : AutoCloseable {
+    /** HTTP verb as received by the transport. */
     val requestMethod: String
+    /** Undecoded URL path without the query string. */
     val rawPath: String
+    /** Readable body for this request. The adapter closes the exchange when done. */
     val requestBody: InputStream
+    /** Output sink made writable by [begin]. Flush streaming writes promptly. */
     val responseBody: OutputStream
     /** -1 before response headers have been committed. */
     val status: Int
 
+    /** Reads an HTTP request header by a case-insensitive [name]. */
     fun requestHeader(name: String): String?
 
+    /** Sets one response header before [begin]. */
     fun responseHeader(name: String, value: String)
 
     /** length: -1 for no body; 0 for transport-streamed body; positive for a fixed-size response. */
     fun begin(status: Int, length: Long)
 }
 
+/**
+ * Buffered result of an in-process request.
+ *
+ * @property status HTTP status code.
+ * @property headers Response headers.
+ * @property body Response bytes. For SSE this holds the whole buffered stream.
+ */
 data class AdapterResponse(val status: Int, val headers: Map<String, String>, val body: ByteArray) {
+    /** Decodes the returned response [body] as UTF-8. */
     fun text(): String = body.toString(Charsets.UTF_8)
 }
 
@@ -138,7 +152,14 @@ private fun matchApiPath(raw: String): RouteMatch? {
     }
 }
 
-/** OpenAI-compatible routing and session state without an HTTP listener. */
+/**
+ * OpenAI-compatible routing and session state without an HTTP listener.
+ *
+ * @property backend Model backend used for generation and the catalog.
+ * @param policy Body size, local keys, rate limits and allowed browser origins.
+ * @param requireAuth Force authentication, even if the policy has no keys.
+ * @throws IllegalArgumentException when policy settings are invalid or authentication has no keys.
+ */
 class OpenAiAdapter
 @JvmOverloads
 constructor(
@@ -166,7 +187,14 @@ constructor(
         require("*" !in origins || authRequired) { "wildcard CORS requires authentication" }
     }
 
-    /** Direct in-process call. For SSE, [dispatch] can let a platform-specific engine emit chunks as they arrive. */
+    /**
+     * Routes one in-process request and buffers the result. Use [dispatch] for live SSE writes.
+     *
+     * @param method HTTP verb, such as `GET` or `POST`.
+     * @param path Origin-relative path, optionally with a query string.
+     * @param body Request bytes, typically UTF-8 JSON.
+     * @param headers Optional request headers, including local authorization if enabled.
+     */
     fun request(
         method: String,
         path: String,
@@ -190,9 +218,13 @@ constructor(
         return fingerprint(supplied)
     }
 
+    /** Routes, writes and closes the exchange, without a separate query string. */
     fun dispatch(x: AdapterExchange) = dispatch(x, null)
 
-    /** The transport can supply the undecoded query separately, without a leading question mark. */
+    /**
+     * Routes and closes [x] after writing the response. An SSE body can be written incrementally.
+     * @param rawQuery Optional undecoded query string without the leading question mark.
+     */
     fun dispatch(x: AdapterExchange, rawQuery: String?) {
         try {
             dispatchRequest(x, rawQuery)

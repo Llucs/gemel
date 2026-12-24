@@ -1,6 +1,6 @@
 # Engineering quality
 
-Use [the README](../README.md#-installation) for the build and local Maven coordinates. The checked-in `repository/` holds the original 0.2.1 release. A build from `main` writes post-refactor artifacts to `build/bundle-repo/` with the same coordinates. Use one repository for those coordinates and record the artifact hash when results depend on the exact binary.
+Use [the README](../README.md#-installation) for the build and local Maven coordinates. The checked-in `repository/` includes the current 0.2.2 release and the original 0.2.1 artifacts. Local builds write to `build/bundle-repo/` without changing the bundled files. Use the intended version and repository, and record the artifact hash when results depend on the exact binary.
 
 ## Engineering standards
 
@@ -20,7 +20,7 @@ Detekt 1.23.8 uses its bundled Kotlin 2.0.21 compiler. The project compiles with
 
 ### Current source checks
 
-The recorded post-refactor run on `main` (`a726c98`) found **6 Detekt findings** (five broad exception catches and one function-count finding for `GeminiGuest`) and **0 DiKTat findings**. The changed-production comparison against 0.1.23 reports **5 new or changed** and **1 preexisting** finding. Strict analysis and the comparator still fail. These are local counts. In the [GitHub Actions run for that revision](https://github.com/Llucs/gemel/actions/runs/51504437974), the JVM and packaged-consumer jobs passed and strict quality failed. See [current source validation](VALIDATION.md#current-source-validation) for what the tests covered.
+The recorded post-refactor run on `main` (`a726c98`) found **6 Detekt findings** (five broad exception catches and one function-count finding for `GeminiGuest`) and **0 DiKTat findings**. The changed-production comparison against 0.1.23 reports **5 new or changed** and **1 preexisting** finding. The 0.2.2 release source reproduced those counts, including after the suggestions parser and API documentation. Strict analysis and the comparator still fail. These are local counts. In the [GitHub Actions run for that revision](https://github.com/Llucs/gemel/actions/runs/51504437974), the JVM and packaged-consumer jobs passed and strict quality failed. See [current source validation](VALIDATION.md#current-source-validation) for what the tests covered.
 
 ### Historical measurements
 
@@ -54,7 +54,7 @@ The baseline was generated from the delivered 0.1.23 source ZIP (`427688eb2fabcb
 
 The CLI separates argument parsing from startup. `ChatSession` owns turn state and `StreamState` owns response decoding. JVM and Android packaging remain separate. The public 0.2.0 API changes are documented in [Migration](MIGRATION.md). Tests exercise callback failure, protection against a second call during streaming and continued use after a failed turn. A rejected concurrent call no longer resets the previous result if the configured TTL expires during the active stream. A cancelled SSE output sink stops the response without a second write, while upstream errors keep their existing wire format. See [Validation](VALIDATION.md) for exact artifact checks and limits.
 
-When changing coordinates, prerequisites, public examples or sample behavior, update the [README](../README.md) and linked guide in the same change. Verify snippets in separate consumers against the exact artifacts you document, using `repository/` for the original release and `build/bundle-repo/` for current source builds. Run the local health check. Compile the live example without running it during offline checks. Record any newer live or device results separately. Update the [behavior coverage guide](BEHAVIOR.md) when tested contracts or verification limits change.
+When changing coordinates, prerequisites, public examples or sample behavior, update the [README](../README.md) and linked guide in the same change. Verify snippets in separate consumers against the exact artifacts you document, using `repository/` for bundled releases and `build/bundle-repo/` for local source builds. Run the local health check. Compile the live example without running it during offline checks. Record any newer live or device results separately. Update the [behavior coverage guide](BEHAVIOR.md) when tested contracts or verification limits change.
 
 ## Performance verification
 

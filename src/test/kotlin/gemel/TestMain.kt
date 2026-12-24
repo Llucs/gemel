@@ -1726,6 +1726,7 @@ private fun localContracts(fixture: JsonObject) {
     assertions += checkToolRecovery()
     assertions += checkBootstrapBackoff()
     assertions += checkRichParserBoundaries()
+    assertions += checkSuggestionGroups()
     assertions += checkToolDocumentBoundaries()
     assertions += checkStreamMetadataBoundaries()
     assertions += checkJsonModeBoundaries()

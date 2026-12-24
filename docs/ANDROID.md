@@ -1,6 +1,8 @@
 # Gemel Chat on Android
 
-The library targets Android 8.0 / API 26 or later. The distribution includes the sample source, not an APK. A new sample built from source uses `gemel.example`; it does not replace the separate 0.1.10 APK. The current AAR has build evidence, not current on-device evidence. See [Validation](VALIDATION.md).
+The library targets Android 8.0 / API 26 or later. The distribution includes the sample source, not an APK. A new sample built from source uses `gemel.example`; it does not replace the separate 0.1.10 APK. The sample omits recognized follow-up groups from the displayed reply without changing the API text. It buffers an unfinished group in the streaming preview and keeps unrecognized content as plain text when the turn ends. Suggestions are not automatically submitted.
+
+A source-built sample from post-refactor `main` completed one reported live chat on an Android phone before this display change. The current bundled AAR has separate build evidence; that device run was not tied to its artifact hash. See [Validation](VALIDATION.md).
 
 ## Chat and files
 

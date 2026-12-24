@@ -18,6 +18,7 @@ private val help =
 """
         .trimIndent()
 
+/** CLI entry point for the JVM distribution. Run the installed launcher with `--help` for arguments. */
 fun main(args: Array<String>) {
     try {
         val options = parseCli(args, System::getenv)

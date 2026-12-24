@@ -13,6 +13,7 @@ import gemel.GuestTiming
 import gemel.ModelOutput
 import gemel.TemporarilyBlocked
 import gemel.UsageLimitExceeded
+import gemel.suggestionDisplayText
 import java.util.concurrent.Executors
 
 private const val DISABLED_ALPHA = 0.55f
@@ -61,9 +62,11 @@ class ChatActivity : Activity() {
     private fun restoreChat(savedInstanceState: Bundle?) {
         val texts = savedInstanceState?.getStringArrayList("texts").orEmpty()
         val flags = savedInstanceState?.getBooleanArray("authors") ?: booleanArrayOf()
-        texts.zip(flags.toList()).forEach { (s, user) ->
-            messages.add(ChatMessage(user, s))
-            transcript.addMessage(user, s)
+        val displayed = savedInstanceState?.getStringArrayList("displayedTexts").orEmpty()
+        texts.zip(flags.toList()).forEachIndexed { index, (text, user) ->
+            val display = displayed.getOrNull(index) ?: text
+            messages.add(ChatMessage(user, text, display))
+            transcript.addMessage(user, display)
         }
         restoreContext = messages.isNotEmpty()
         prompt.setText(savedInstanceState?.getString("draft").orEmpty())
@@ -179,10 +182,10 @@ class ChatActivity : Activity() {
                     val now = SystemClock.uptimeMillis()
                     if (now - lastPaint >= PARTIAL_RENDER_INTERVAL_MS) {
                         lastPaint = now
-                        val snapshot = partial.toString()
+                        val snapshot = suggestionDisplayText(partial.toString(), streaming = true)
                         runOnUiThread {
                             if (!isDestroyed) {
-                                presentReply(turn.view, snapshot, turn.timer)
+                                if (snapshot.isNotBlank()) presentReply(turn.view, snapshot, turn.timer)
                                 status.setText(R.string.chat_streaming)
                                 transcript.scrollToBottom()
                             }
@@ -198,34 +201,38 @@ class ChatActivity : Activity() {
             }
         }
         val complete = System.nanoTime()
+        val displayed = result.getOrNull()?.let { suggestionDisplayText(it.text) }
+            ?: suggestionDisplayText(partial.toString())
         runOnUiThread {
             if (!isDestroyed) {
                 turn.timer.marks = phases.toList()
                 turn.timer.complete = complete
-                finishRequest(turn, partial.isNotEmpty(), result)
+                finishRequest(turn, displayed, result)
                 timingsButton.isEnabled = true
             }
         }
     }
 
-    private fun finishRequest(turn: PendingTurn, partial: Boolean, result: Result<ModelOutput>) {
+    private fun finishRequest(turn: PendingTurn, displayed: String, result: Result<ModelOutput>) {
         val timer = turn.timer
         val view = turn.view
         busy = false
         result.fold(
             onSuccess = { output ->
                 restoreContext = false
-                val text = output.text.ifBlank { getString(R.string.chat_empty_reply) }
+                val text = displayed.ifBlank { getString(R.string.chat_empty_reply) }
                 val clipped =
                     if (text.length > MAX_RENDERED_REPLY_CHARS)
                         getString(R.string.chat_display_capped, text.take(MAX_RENDERED_REPLY_CHARS))
                     else text
-                if (output.text.isBlank()) view.text = clipped else presentReply(view, clipped, timer)
+                if (displayed.isBlank()) view.text = clipped else presentReply(view, clipped, timer)
                 messages.add(ChatMessage(true, turn.message))
-                messages.add(ChatMessage(false, text.take(MAX_RENDERED_REPLY_CHARS)))
+                messages.add(
+                    ChatMessage(false, output.text.take(MAX_RENDERED_REPLY_CHARS), text.take(MAX_RENDERED_REPLY_CHARS)),
+                )
                 val model = output.backendModel.ifBlank { conversation.currentModel }
                 status.text =
-                    if (output.text.isBlank()) getString(R.string.chat_model, model)
+                    if (displayed.isBlank()) getString(R.string.chat_model, model)
                     else
                         getString(
                             R.string.chat_timing,
@@ -241,7 +248,7 @@ class ChatActivity : Activity() {
                     attachments.attachmentsChanged()
                 }
                 val body = getString(messageId)
-                view.text = if (partial) getString(R.string.chat_partial, view.text, body) else body
+                view.text = if (displayed.isNotBlank()) getString(R.string.chat_partial, displayed, body) else body
                 if (prompt.text.isBlank()) prompt.setText(turn.message)
                 status.setText(R.string.chat_incomplete)
             },
@@ -254,6 +261,10 @@ class ChatActivity : Activity() {
         super.onSaveInstanceState(state)
         val recent = messages.takeLast(MAX_RESTORE_MESSAGES)
         state.putStringArrayList("texts", ArrayList(recent.map { it.text.take(MAX_RESTORED_MESSAGE_CHARS) }))
+        state.putStringArrayList(
+            "displayedTexts",
+            ArrayList(recent.map { it.display.take(MAX_RESTORED_MESSAGE_CHARS) }),
+        )
         state.putBooleanArray("authors", recent.map { it.user }.toBooleanArray())
         state.putString("draft", prompt.text.toString())
         state.putBoolean("blocked", blocked)

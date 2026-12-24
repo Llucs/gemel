@@ -14,7 +14,16 @@ private const val MAX_SERVER_WORKERS = 128
 private const val SOCKET_BACKLOG_PER_WORKER = 4
 private const val QUEUE_CAPACITY_PER_WORKER = 8
 
-/** Starts a closeable OpenAI-compatible HTTP adapter. Supply separate local proxy keys, not upstream credentials. */
+/**
+ * OpenAI-compatible JVM listener. The constructor binds the socket; call [start] to accept requests.
+ *
+ * @property backend Model backend used by the listener.
+ * @param host Bind address. Anything other than a numeric loopback literal requires local keys.
+ * @param port Port to bind, or zero to allocate one.
+ * @param policy Local keys and HTTP policy. Do not use upstream credentials here.
+ * @param requireAuth Require an adapter key even on loopback.
+ * @param workers Concurrent request workers, from 1 through 128.
+ */
 class OpenAiServer
 @JvmOverloads
 constructor(
@@ -25,11 +34,13 @@ constructor(
     requireAuth: Boolean = System.getenv("GEMINI_REQUIRE_AUTH")?.lowercase() in setOf("1", "true", "yes", "on"),
     workers: Int = 8,
 ) : AutoCloseable {
+    /** The in-process adapter used by this listener, with the same backend and policy. */
     val adapter: OpenAiAdapter
     private val server: HttpServer
     private val executor: ThreadPoolExecutor
     private val started = AtomicBoolean()
     private val closed = AtomicBoolean()
+    /** Actual bind address, including the allocated port when zero was requested. */
     val address: InetSocketAddress
         get() = server.address
 
@@ -54,12 +65,18 @@ constructor(
         }
     }
 
+    /**
+     * Starts serving and returns this server. Calling again while open leaves it running.
+     *
+     * @throws IllegalStateException if the server was closed.
+     */
     fun start(): OpenAiServer {
         check(!closed.get()) { "server is closed" }
         if (started.compareAndSet(false, true)) server.start()
         return this
     }
 
+    /** Stops serving and shuts down listener workers. A closed server cannot be restarted. */
     override fun close() {
         if (closed.compareAndSet(false, true)) {
             server.stop(0)

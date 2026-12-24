@@ -4,12 +4,26 @@ A passing local test, a normal call to Gemini Web and a run on an Android device
 
 ## Current source validation
 
-These results refer to post-refactor `main` at `a726c98`, not the original 0.2.1 binaries in `repository/`.
+The offline results below were first recorded against post-refactor `main` at `a726c98`, not the original 0.2.1 binaries in `repository/`. The 0.2.2 package includes that runtime refactor and the later follow-up suggestion change described below. See the [0.2.2 release notes](RELEASE-0.2.2.md) for checks against the bundled artifacts.
 
-- `verifyBehavior` passed **1,091 assertions**. `GuestRequestWireTest.kt` checks all 80 positions in each of four serialized guest requests against committed fixtures. It validates the random UUID's position and format before normalizing only that value for byte comparison.
+- `verifyBehavior` passed **1,137 assertions**. `GuestRequestWireTest.kt` checks all 80 positions in each of four serialized guest requests against committed fixtures. It validates the random UUID's position and format before normalizing only that value for byte comparison.
 - `:embedded:verifyListener` passed over real JVM loopback sockets with a controlled backend, including required authentication, body limits, progressive SSE and a redirect that preserves the raw query without mutating state.
-- The exact post-refactor JAR and the classes extracted from the AAR each passed **101 Java 11 contract cases**, plus targeted session-expiry and SSE checks. Selected public ABI checks passed. Independent JVM and Android consumers compiled the README examples; the local JVM example ran, and the live example was compiled only.
-- The Android sample resolved the freshly built AAR and passed compilation, R8 and release lint. The [GitHub Actions run](https://github.com/Llucs/gemel/actions/runs/51504437974) passed JVM contracts and packaged consumers; strict quality failed. [Engineering quality](QUALITY.md#current-source-checks) records the local findings separately. There was no new device run or live provider test.
+- The exact post-refactor JAR and the classes extracted from the AAR each passed **101 Java 11 contract cases**, plus targeted session-expiry and SSE checks. Selected public ABI checks passed. Independent JVM and Android consumers compiled the README examples; the local JVM example ran, and the live example was compiled only. Independent consumers also compiled the API guide snippets for their respective platforms, and the JVM guide listener answered `/healthz` on loopback.
+- The Android sample resolved the freshly built AAR and passed compilation, R8 and release lint. The [GitHub Actions run](https://github.com/Llucs/gemel/actions/runs/51504437974) passed JVM contracts and packaged consumers; strict quality failed. [Engineering quality](QUALITY.md#current-source-checks) records the local findings separately. The `a726c98` verification did not include a device or live run.
+
+### Follow-up suggestions in 0.2.2
+
+The `suggestion-groups.jsonl` fixtures check the observed self-closing child shape, one escaped representation, and malformed or over-limit groups. Cumulative previews are checked at every split of the valid samples. The wire replay verifies unchanged raw response text and joined deltas; local HTTP tests verify the additive metadata in JSON and the terminal SSE frame. These local checks cover the projector used by the sample, not an Android device run of the new UI.
+
+### Post-refactor JVM live smoke
+
+One Java 11 smoke on December 24, 2026 used the post-refactor JAR built from the runtime source on `main` (`0d3ddbf`), before the 0.2.2 packaging update. One guest session and one generation with a synthetic marker returned the exact requested text, in one delta, and completed normally with the selected candidate marked done. Bootstrap, catalog and generation returned HTTP 200. Elapsed times from starting the probe: bootstrap headers at 0.402 s, catalog headers at 0.672 s, generation headers at 0.863 s, first body bytes at 0.866 s, first complete text frame at 11.283 s, first delta at 11.289 s, and completion at 12.278 s. No second prompt, attachment or failure probe. This is one normal call, not a benchmark or evidence for the exact packaged 0.2.2 bytes.
+
+### Post-refactor Android observation
+
+On December 24, 2026, a user reported building the sample from then-current `main` and running it on an Android phone. One guest-mode chat with Auto returned a complete reply with seven stream events; the timing panel showed about 24.0 s to first text and 25.0 s total. The APK hash and exact resolved library hash were not provided. This is app-level chat evidence, not a device check of the exact bundled 0.2.2 AAR, file-picker flows, cancellation or HTTP streaming.
+
+Separate same-day, same-network phone observations on 0.1.17 and 0.1.23 showed about 20.3 s and 14 s to first text, respectively. Both showed 3.5 Flash Lite; the 0.1.23 screenshot shows Auto selected and 3.5 Flash Lite resolved. The current sample selected Auto; its resolved model was not provided. These are single calls in each case, not a controlled benchmark. The JVM smoke shows that its first useful frame arrived well after startup and initial body bytes; neither set of observations establishes a client latency regression or isolates the cause of the wait.
 
 ## Earlier local regression and artifact checks
 

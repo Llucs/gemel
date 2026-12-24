@@ -17,7 +17,7 @@ private const val CHAT_TIMEOUT_SECONDS = 60L
 internal const val MAX_RESTORED_MESSAGE_CHARS = 4000
 private const val MAX_ERROR_CAUSE_DEPTH = 8
 
-internal data class ChatMessage(val user: Boolean, val text: String)
+internal data class ChatMessage(val user: Boolean, val text: String, val display: String = text)
 
 internal class ChatConversation {
     val guest = GeminiGuest(Duration.ofSeconds(CHAT_TIMEOUT_SECONDS), "pt-BR", diagnostics = true)

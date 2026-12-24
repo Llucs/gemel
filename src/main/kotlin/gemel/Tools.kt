@@ -6,20 +6,44 @@ import com.google.gson.JsonNull
 import com.google.gson.JsonObject
 import com.google.gson.JsonPrimitive
 
+/** Opening marker of Gemel's tool proposal text envelope. */
 const val TOOL_ENVELOPE_START = "<|tool_call|>"
+/** Closing marker of Gemel's tool proposal text envelope. */
 const val TOOL_ENVELOPE_END = "<|end_tool_call|>"
+/** Maximum Unicode code points in the combined serialized declarations. */
 const val MAX_TOOL_DEFS_CHARS = 24_000
+/** Maximum number of proposals accepted from a model response. */
 const val MAX_TOOL_CALLS = 8
 
+/**
+ * Candidate function definition. Use [ToolAdapter.definitions] to validate wire inputs.
+ *
+ * @property name Function name the caller recognizes.
+ * @property description Model-facing description.
+ * @property parameters Supported JSON Schema object for arguments.
+ */
 data class ToolDefinition(val name: String, val description: String, val parameters: JsonObject) {
     internal fun toWire(schema: JsonElement = parameters) =
         mapOf("name" to name, "description" to description, "parameters" to schema)
 }
 
+/**
+ * Model-proposed function, not a runtime call.
+ *
+ * @property name Name matched against the available definitions.
+ * @property arguments Validated arguments encoded as a JSON string when produced by [ToolAdapter].
+ */
 data class ToolFunction(val name: String, val arguments: String) {
     internal fun toWire() = mapOf("name" to name, "arguments" to arguments)
 }
 
+/**
+ * Inert tool proposal. The caller must decide if it is authorized and safe to perform.
+ *
+ * @property id Call identifier used to correlate a later tool result.
+ * @property type Wire category, normally `function`.
+ * @property function Proposed name and arguments.
+ */
 data class ToolCall(val id: String, val type: String = "function", val function: ToolFunction) {
     internal fun toWire(index: Int? = null): Map<String, Any> = buildMap {
         if (index != null) put("index", index)
@@ -29,23 +53,54 @@ data class ToolCall(val id: String, val type: String = "function", val function:
     }
 }
 
+/** Whether the model may, must, or must not propose a tool. */
 enum class ToolMode {
+    /** Allow a normal reply or valid proposals. */
     AUTO,
+    /** Disable tool proposals. */
     NONE,
+    /** Require at least one valid proposal. */
     REQUIRED
 }
 
+/**
+ * Tool mode and optional restriction to one concrete function.
+ *
+ * @property mode Whether proposals are allowed or required.
+ * @property forced Function name to permit exclusively, or `null`.
+ */
 data class ToolSelection(val mode: ToolMode, val forced: String? = null)
 
+/**
+ * A reply and all validated proposals, if any.
+ *
+ * @property output Final model response.
+ * @property calls Proposals in response order.
+ * @property attempts Number of model calls, including format recovery.
+ */
 data class ToolGeneration(val output: ModelOutput, val calls: List<ToolCall>, val attempts: Int)
 
+/**
+ * A reply and at most one proposal.
+ *
+ * @property output Final model response.
+ * @property call Validated proposal, or `null` if this result contains none.
+ * @property attempts Number of model calls, including format recovery.
+ */
 data class SingleToolGeneration(val output: ModelOutput, val call: ToolCall?, val attempts: Int)
 
 private const val MAX_TOOL_DEFINITIONS = 64
 
+/** Prepares tool instructions and validates model proposals. Never invokes a host function. */
 object ToolAdapter {
     private val namePattern = Regex("[A-Za-z0-9_-]{1,64}")
 
+    /**
+     * Converts OpenAI-style `tools` input into validated, copied function definitions.
+     *
+     * @param raw Array of function tools, or `null` for no tools.
+     * @throws IllegalArgumentException for invalid, duplicate, oversized or unsupported definitions.
+     */
     fun definitions(raw: JsonElement?): List<ToolDefinition> {
         if (raw == null || raw.isJsonNull) return emptyList()
         require(raw is JsonArray) { "tools must be an array" }
@@ -78,6 +133,12 @@ object ToolAdapter {
         return list
     }
 
+    /**
+     * Parses an OpenAI-style tool choice against [tools].
+     *
+     * @param raw `auto`, `none`, `required` or a function-selection object; omitted means auto.
+     * @throws IllegalArgumentException if the selection is unsupported or a named tool is unavailable.
+     */
     fun select(raw: JsonElement?, tools: List<ToolDefinition>): ToolSelection {
         val choice = if (raw == null) "auto" else raw.str()
         if (tools.isEmpty()) {
@@ -100,6 +161,11 @@ object ToolAdapter {
         }
     }
 
+    /**
+     * Appends tool instructions to [prompt] unless tools are disabled or absent.
+     *
+     * @throws IllegalArgumentException if the combined prompt is too large.
+     */
     fun compilePrompt(prompt: String, tools: List<ToolDefinition>, selection: ToolSelection): String {
         if (tools.isEmpty() || selection.mode == ToolMode.NONE) return prompt
         val specs =
@@ -127,15 +193,30 @@ object ToolAdapter {
         return formatted
     }
 
+    /**
+     * Reads validated proposals from [text] without using the network.
+     *
+     * @throws RequestFailed if an explicit or required proposal cannot be accepted.
+     */
     fun parseCalls(text: String, tools: List<ToolDefinition>, selection: ToolSelection): List<ToolCall> =
         ToolCallReader(tools, selection).read(text)
 
+    /**
+     * Returns one validated proposal or `null` for no proposal.
+     *
+     * @throws RequestFailed if output is invalid or contains multiple proposals; use [parseCalls] for a list.
+     */
     fun parseCall(text: String, tools: List<ToolDefinition>, selection: ToolSelection): ToolCall? {
         val calls = parseCalls(text, tools, selection)
         if (calls.size > 1) throw RequestFailed("multiple tool calls were returned; use parseCalls")
         return calls.firstOrNull()
     }
 
+    /**
+     * Validates a parsed proposal object against the declared [tools] and optional [forced] name.
+     *
+     * @throws RequestFailed for unavailable functions or invalid arguments.
+     */
     fun fromObject(value: JsonElement, tools: List<ToolDefinition>, forced: String? = null): ToolCall {
         val name = value.prop("name").str() ?: throw RequestFailed("tool envelope must contain a function name")
         value as JsonObject
@@ -147,7 +228,15 @@ object ToolAdapter {
         return ToolCall("call_${uid()}", function = ToolFunction(name, arguments))
     }
 
-    /** Returns a validated proposal; this library does not call external functions. */
+    /**
+     * Generates and validates proposals. For [prompt], pass the output of [compilePrompt].
+     * May perform one extra model call to recover an eligible proposal-format failure.
+     *
+     * @param backend Model backend to call synchronously.
+     * @param model Model identity to request for both attempts.
+     * @param tools Definitions allowed in the reply, matching [selection].
+     * @throws RequestFailed when the final reply does not meet the proposal contract.
+     */
     fun generate(
         backend: GeminiBackend,
         prompt: String,
@@ -160,6 +249,11 @@ object ToolAdapter {
         return recoverToolGeneration(backend, prompt, model, tools, selection)
     }
 
+    /**
+     * Requests exactly one validated proposal from a prompt already prepared for tools.
+     *
+     * @throws RequestFailed when the proposal contract cannot be met.
+     */
     fun generateCall(
         backend: GeminiBackend,
         prompt: String,

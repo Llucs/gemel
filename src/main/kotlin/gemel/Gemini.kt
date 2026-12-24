@@ -8,20 +8,34 @@ import java.util.Locale
 import java.util.UUID
 import java.util.concurrent.TimeUnit
 
+/** Default requested guest model ID. Check [GeminiBackend.listModels] for availability. */
 const val DEFAULT_MODEL = "3.5-flash-lite"
 
+/** Base failure for library-level model operations and session state. */
 open class GeminiError(message: String, cause: Throwable? = null) : RuntimeException(message, cause)
 
+/** The requested model is invalid, unavailable, or uses an unsupported selector. */
 class InvalidModel(message: String) : GeminiError(message)
 
+/** The prompt is blank or exceeds the guest text limit. */
 class EmptyPrompt(message: String = "Prompt is empty") : GeminiError(message)
 
+/** The guest backend reported a usage limit. Gemel does not retry around the limit. */
 class UsageLimitExceeded(message: String) : GeminiError(message)
 
+/** The guest backend reported a temporary restriction. Gemel stops the request. */
 class TemporarilyBlocked(message: String) : GeminiError(message)
 
+/** A request could not complete or its response could not be used. Inspect its cause when present. */
 open class RequestFailed(message: String, cause: Throwable? = null) : GeminiError(message, cause)
 
+/**
+ * The response did not match the expected guest protocol.
+ *
+ * @property operation Operation where the mismatch occurred.
+ * @property classification Mismatch category, such as `incompatible`.
+ * @param detail Problem description used in the exception message.
+ */
 class ProtocolMismatch(
     val operation: String,
     detail: String,
@@ -30,6 +44,7 @@ class ProtocolMismatch(
 
 internal class StreamInterrupted(message: String, cause: Throwable) : RequestFailed(message, cause)
 
+/** An explicit tool envelope contains invalid JSON, rather than an ordinary text reply. */
 class InvalidToolEnvelopeJSON(message: String, cause: Throwable? = null) :
     RequestFailed(message, cause)
 
@@ -43,10 +58,28 @@ private const val MAX_LANGUAGE_TAG_CHARS = 32
 private const val MAX_TURN_INDEX = 1000
 private const val CATALOG_FRESH_MINUTES = 10L
 
+/**
+ * Source metadata supplied with an answer. Gemel does not verify or fetch the source.
+ *
+ * @property url Source address supplied by the model.
+ * @property title Source title, which may be empty.
+ */
 data class Citation(val url: String, val title: String) {
     internal fun toWire() = mapOf("url" to url, "title" to title)
 }
 
+/**
+ * One alternative in a model response. Text and artifact data are untrusted.
+ *
+ * @property rcid Opaque backend candidate identifier.
+ * @property index Nonnegative candidate index reported by the decoder.
+ * @property text Raw answer text, including provider markup.
+ * @property thoughts Separate model-supplied text, if present.
+ * @property done Whether the candidate carried a completion marker.
+ * @property citations Source metadata, if supplied.
+ * @property images Image references, not automatically downloaded by the parser.
+ * @property artifacts Parsed metadata such as images and suggestions.
+ */
 data class Candidate(
     val rcid: String,
     val index: Int,
@@ -61,6 +94,7 @@ data class Candidate(
         require(index >= 0) { "candidate index must be a non-negative integer" }
     }
 
+    /** Exports this value as a map using Gemel response field names. */
     fun toMap(): Map<String, Any?> =
         mapOf(
             "index" to index,
@@ -74,6 +108,18 @@ data class Candidate(
         )
 }
 
+/**
+ * Final result with raw text, guest turn identifiers and candidate metadata.
+ *
+ * @property cid Opaque conversation identifier.
+ * @property rid Opaque response identifier.
+ * @property rcid Opaque result candidate identifier.
+ * @property model Model ID or label reported for the output.
+ * @property candidates Candidate list in decoded order.
+ * @property chosen Position in [candidates], not [Candidate.index]. Changing it alone does not update a session.
+ * @property requested Requested model reported for this output.
+ * @property backendModel Backend model label, when supplied.
+ */
 data class ModelOutput(
     val cid: String,
     val rid: String,
@@ -84,15 +130,19 @@ data class ModelOutput(
     val requested: String = model,
     val backendModel: String = model,
 ) {
+    /** Candidate at [chosen], or `null` if that position is outside [candidates]. */
     val selected
         get() = candidates.getOrNull(chosen)
 
+    /** Raw text from [selected], or an empty string if there is no selection. */
     val text
         get() = selected?.text.orEmpty()
 
+    /** Separate model-supplied text from [selected], or an empty string. */
     val thoughts
         get() = selected?.thoughts.orEmpty()
 
+    /** Exports this value as a map using Gemel response field names. */
     fun toMap(): Map<String, Any?> =
         mapOf(
             "cid" to cid,
@@ -105,9 +155,22 @@ data class ModelOutput(
             "candidates" to candidates.map(Candidate::toMap),
         )
 
+    /** Returns the selected raw [text]. Avoid logging it if the response is private. */
     override fun toString() = text
 }
 
+/**
+ * An entry from a backend model catalog. IDs and availability can change.
+ *
+ * @property id Catalog ID to pass to generation.
+ * @property mode Backend mode code, not an ordinal for UI sorting.
+ * @property description Catalog description.
+ * @property display Display label.
+ * @property short Short model alias.
+ * @property internalId Opaque provider identifier.
+ * @property verified Whether the entry is marked verified.
+ * @property source Catalog source label.
+ */
 data class Model(
     val id: String,
     val mode: Int,
@@ -118,9 +181,11 @@ data class Model(
     val verified: Boolean = true,
     val source: String = "live-catalog (otAQ7b)",
 ) {
+    /** Display label for this catalog entry, equivalent to [display]. */
     val backendModel: String
         get() = display
 
+    /** Exports this catalog entry using Gemel model field names. */
     fun toMap(): Map<String, Any> =
         mapOf(
             "id" to id,
@@ -135,6 +200,14 @@ data class Model(
         )
 }
 
+/**
+ * Opaque continuation state for callers not using [ChatSession]. Call [Turn] with no arguments for a new turn.
+ *
+ * @property cid Conversation identifier.
+ * @property rid Response identifier.
+ * @property rcid Candidate identifier.
+ * @property index Turn index; guest generation accepts 0 through 1000.
+ */
 data class Turn(
     val cid: String = "",
     val rid: String = "",
@@ -149,9 +222,16 @@ private fun modelLookupKey(name: String): String =
         else -> name.trim().lowercase(Locale.ROOT)
     }
 
+/** Synchronous model backend used by [ChatSession] and the OpenAI-compatible adapters. */
 interface GeminiBackend {
+    /** Returns the catalog. It can use the network; an entry is not a quota guarantee. */
     fun listModels(): List<Model>
 
+    /**
+     * Resolves a catalog ID, display label, short alias or internal ID without case sensitivity.
+     *
+     * @throws InvalidModel if [name] is blank, unsupported or absent from the catalog.
+     */
     fun resolveModel(name: String): Model {
         val key = modelLookupKey(name)
         val models = listModels()
@@ -166,12 +246,29 @@ interface GeminiBackend {
             )
     }
 
+    /**
+     * Produces a final [ModelOutput] with optional incremental text on the calling thread.
+     *
+     * @param prompt User text to send.
+     * @param options Model, continuation, temporary mode and attachments.
+     * @param onDelta Optional synchronous callback. A partial stream can be followed by failure.
+     * @throws GeminiError if the backend cannot complete the request.
+     */
     fun generate(
         prompt: String,
         options: GenerationOptions = GenerationOptions(),
         onDelta: ((String) -> Unit)? = null,
     ): ModelOutput
 
+    /**
+     * Creates a session without calling the model. Use one session per conversation.
+     *
+     * @param model Default model ID.
+     * @param temporary Temporary-mode override; `null` leaves backend defaults.
+     * @param metadata Optional conversation, response and candidate IDs, in that order.
+     * @param ttl Positive idle lifetime; `null` disables expiry.
+     * @param maxTurns Positive turn limit; `null` disables it.
+     */
     fun newChat(
         model: String = DEFAULT_MODEL,
         temporary: Boolean? = null,
@@ -183,7 +280,13 @@ interface GeminiBackend {
 
 /**
  * Unofficial client for the publicly offered web guest session. Auth, blocks and quotas are never
- * retried.
+ * retried. Run blocking calls off Android's main thread.
+ *
+ * @property timeout Positive HTTP timeout used by guest transport.
+ * @property language Nonblank language tag of up to 32 characters.
+ * @property temporary Default temporary-conversation setting.
+ * @property diagnostics Whether to include additional diagnostic detail.
+ * @property debug Whether to log how many response frames were rejected.
  */
 class GeminiGuest
 @JvmOverloads
@@ -208,6 +311,7 @@ constructor(
 
     private var cached: List<Model> = emptyList()
     private var cachedAt = 0L
+    /** Last diagnostic summary, or `null`. Its shape is not a stable wire contract. */
     @Volatile
     var lastDiagnostic: Map<String, Any?>? = null
         private set
@@ -216,11 +320,13 @@ constructor(
     fun <T> measureCalls(observer: (GuestTiming) -> Unit, block: () -> T): T =
         transport.measureCalls(observer, block)
 
+    /** Initializes the guest session and returns this client. It can make a blocking web request. */
     fun init(): GeminiGuest {
         requests.ensure()
         return this
     }
 
+    /** Returns a snapshot of the guest catalog, using the client cache while it is fresh. */
     @Synchronized
     override fun listModels(): List<Model> {
         if (
@@ -237,6 +343,14 @@ constructor(
             .toList()
     }
 
+    /**
+     * Sends a validated guest request; blocks until completion or failure.
+     *
+     * @throws EmptyPrompt for blank or oversized input.
+     * @throws IllegalArgumentException for invalid options or attachments.
+     * @throws InvalidModel if the catalog does not support the requested model.
+     * @throws RequestFailed if transport or protocol handling cannot complete.
+     */
     override fun generate(prompt: String, options: GenerationOptions, onDelta: ((String) -> Unit)?): ModelOutput {
         val turn = options.turn
         validatePrompt(prompt)
@@ -296,14 +410,17 @@ constructor(
         }
     }
 
+    /** Generates one reply from a new [Turn]. Use [newChat] to retain state across replies. */
     fun ask(
         prompt: String,
         model: String = DEFAULT_MODEL,
         attachments: List<Attachment> = emptyList(),
     ) = generate(prompt, GenerationOptions(model, attachments = attachments))
 
+    /** Generates from a JSON message array in a new turn. Only pass trusted local paths. */
     fun ask(messages: JsonArray, model: String = DEFAULT_MODEL) = ask(messages, model, Turn())
 
+    /** Generates with caller-owned continuation state and an optional temporary override. */
     fun ask(
         prompt: String,
         model: String,
@@ -312,14 +429,17 @@ constructor(
         attachments: List<Attachment> = emptyList(),
     ) = generate(prompt, GenerationOptions(model, turn, temporary, attachments))
 
+    /** Generates from JSON messages and continuation state. Only pass trusted local paths. */
     fun ask(messages: JsonArray, model: String, turn: Turn, temporary: Boolean? = null) =
         prepareMessages(messages, allowLocal = true).let {
             generate(it.prompt, GenerationOptions(model, turn, temporary, it.attachments))
         }
 
+    /** Calls a synchronous callback with raw text deltas and returns the final output. */
     fun streamText(prompt: String, options: GenerationOptions = GenerationOptions(), onDelta: (String) -> Unit) =
         generate(prompt, options, onDelta)
 
+    /** Streams JSON message input with optional continuation state. Only pass trusted local paths. */
     fun streamText(
         messages: JsonArray,
         model: String = DEFAULT_MODEL,
@@ -331,6 +451,7 @@ constructor(
             generate(it.prompt, GenerationOptions(model, turn, temporary, it.attachments), onDelta)
         }
 
+    /** Creates a session that inherits this client's [temporary] setting unless overridden. */
     override fun newChat(
         model: String,
         temporary: Boolean?,

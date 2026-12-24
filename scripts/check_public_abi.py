@@ -12,7 +12,7 @@ import zipfile
 SHARED = (
     "AdapterExchange", "AdapterResponse", "Attachment", "Candidate", "ChatSession", "GeminiBackend", "GeminiGuest", "GenerationOptions",
     "GuestTiming", "Model", "ModelOutput", "OpenAiAdapter", "OpenAiPolicy", "OpenAiRateLimit",
-    "ProtocolMismatch", "RequestFailed", "ToolAdapter", "ToolValidation", "Turn",
+    "ProtocolMismatch", "RequestFailed", "SuggestionGroupsKt", "ToolAdapter", "ToolValidation", "Turn",
 )
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 
@@ -35,7 +35,7 @@ def describe(jar, names):
             descriptor = result[idx + 1].strip()
             if not descriptor.startswith("descriptor: ") or not decl.startswith("public "):
                 continue
-            if re.search(r"\baccess\$", decl) or re.search(r"\$gemel(?:_kotlin|_android)?\b", decl):
+            if " suggestionArtifacts(" in decl or re.search(r"\baccess\$", decl) or re.search(r"\$gemel(?:_kotlin|_android)?\b", decl):
                 continue  # JVM bridges and Kotlin internal members, not documented entry points.
             members.append(f"  {decl} {descriptor}")
         lines.extend((header, *sorted(members), ""))

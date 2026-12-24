@@ -40,7 +40,7 @@ Gemel is a Kotlin library for applications that need to work with the **Gemini W
 <td width="50%"><b>🧰 Tool calls</b><br>Proposals are validated; your app decides whether to run them</td>
 </tr>
 <tr>
-<td width="50%"><b>🔎 Rich responses</b><br>Candidates, citations and structured artifacts</td>
+<td width="50%"><b>🔎 Rich responses</b><br>Candidates, citations and structured artifacts, including follow-up suggestions</td>
 <td width="50%"><b>🔌 OpenAI-compatible</b><br>A local HTTP adapter for existing clients</td>
 </tr>
 </table>
@@ -60,12 +60,12 @@ Gemel is a Kotlin library for applications that need to work with the **Gemini W
 
 | Target | Choose one dependency | Runtime |
 |---|---|---|
-| JVM | `io.gemel:gemel-kotlin:0.2.1` | Java 11 or later |
-| Android | `io.gemel:gemel-android:0.2.1` | Android 8.0 / API 26 or later |
+| JVM | `io.gemel:gemel-kotlin:0.2.2` | Java 11 or later |
+| Android | `io.gemel:gemel-android:0.2.2` | Android 8.0 / API 26 or later |
 
 ### 1. Add the local repository
 
-The distribution includes a **local Maven repository** named `repository/`. It holds the released 0.2.1 JAR and AAR, built before the source refactor now on `main`. A build from `main` writes different binaries to `build/bundle-repo/` under the same 0.2.1 coordinates. Pick one repository for these coordinates and record which artifact you test.
+The distribution includes a **local Maven repository** named `repository/`. The 0.2.2 JAR and AAR contain the refactored source described in [the release notes](docs/RELEASE-0.2.2.md). The original 0.2.1 artifacts remain available for existing pins. Local source builds write to `build/bundle-repo/`; they do not replace the bundled binaries. Use the bundled package when validating an exact release artifact.
 
 To use the released package, copy `repository/` to your project's root and add it to `dependencyResolutionManagement.repositories` in `settings.gradle.kts`:
 
@@ -81,7 +81,7 @@ On the JVM, add the following to your module's `build.gradle.kts`:
 
 ```kotlin
 dependencies {
-    implementation("io.gemel:gemel-kotlin:0.2.1")
+    implementation("io.gemel:gemel-kotlin:0.2.2")
 }
 ```
 
@@ -127,6 +127,8 @@ fun main() {
 On success, the program prints the text returned by the model.
 
 ### Streaming and attachments
+
+The [API guide](docs/API.md) covers state, streaming and display, attachments, tool proposals and both listeners.
 
 Call `chat.stream(prompt) { delta -> ... }` to consume text as it arrives. `ChatSession` manages turn IDs and selected candidates. Callers that manage state can pass an explicit `Turn` in `GenerationOptions` to `GeminiGuest.generate`. Build attachments with `Attachment.file`, `Attachment.fromDataUri`, or the image helpers. Explicitly disable message-supplied filesystem paths with `chat.generate(messages, allowLocalPaths = false)`. The HTTP adapter always rejects local attachment paths.
 
@@ -188,10 +190,11 @@ The publication tasks build the checkout into `build/bundle-repo/`; they do not 
 
 ## 📚 Status, privacy, and further reading
 
+- [API guide](docs/API.md) explains the main library workflows, with Kotlin examples.
 - [Validation](docs/VALIDATION.md) distinguishes local tests, earlier live calls, Android build validation, and on-device observations. Building or shrinking an AAR is not an Android runtime test.
 - [Android guide](docs/ANDROID.md) describes the sample's file picker, timing panel, and diagnostics, and what still needs a device check.
 - [Behavior and coverage](docs/BEHAVIOR.md) documents supported contracts, how they are tested, and verification limits.
-- [0.2.1 release notes](docs/RELEASE-0.2.1.md) describe the original package. See [current source validation](docs/VALIDATION.md#current-source-validation) for newer evidence.
+- [0.2.2 release notes](docs/RELEASE-0.2.2.md) describe the current package, verification and known limits.
 - [Migration](docs/MIGRATION.md) covers the 0.2.0 API changes, artifact names, and English diagnostics.
 - [Contributing](AGENTS.md) links build and review procedures, reusable skills, and [architecture decisions](docs/architecture/README.md).
 
