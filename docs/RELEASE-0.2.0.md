@@ -12,7 +12,7 @@ The pinned strict analysis reports 19 Detekt findings and no DiKTat findings. Th
 | `TooGenericExceptionCaught` in `OpenAiAdapter.kt` | This is the outer callback and request boundary. Unexpected application failures must produce a sanitized error when possible rather than escape to the transport. |
 | `TooGenericExceptionCaught` in `OpenAiCompletions.kt` | This catches unexpected failures after an SSE response has opened. The stream boundary preserves sent content and can emit a terminal error instead of claiming that generation succeeded. |
 | `TooGenericExceptionCaught` in `OpenAiUpstreamErrors.kt` | A caller-supplied backend may throw exceptions outside the library's types. The HTTP boundary maps them to sanitized output without exposing arbitrary exception text. |
-| `TooGenericExceptionCaught` in `ExampleActivity.kt` | A diagnostic report action must handle Android file or share failures without letting the exception escape the action. |
+| `TooGenericExceptionCaught` in `ExampleActivity.kt` | The catch surrounds the diagnostic suite run and reports an interruption if it fails unexpectedly. Report export handles file-write failures separately. |
 | `TooGenericExceptionCaught` in `ValidationSuite.kt` | The sample records a failed case and can continue local validation. Cancellation and upstream refusals have separate handling. |
 | Three `TooManyFunctions` | `GeminiGuest` (27), `ChatActivity` (25) and `ValidationSuite` (30) exceed the configured threshold of 11. Further splits need to preserve their transport, lifecycle and diagnostic boundaries. Moving functions without changing ownership would only move the finding; Android lifecycle changes also need a device check. |
 

@@ -17,6 +17,8 @@ Use the [ECC Kotlin patterns](https://github.com/affaan-m/ECC/tree/main/skills/k
 
 Keep the shared protocol, session and adapter rules independent of JVM and Android listener types. Extract a component when it owns a distinct job, state or boundary. Don't create an interface, wrapper or extra layer just to shuffle functions below a threshold. Reuse code where the behavior really is shared; remove obsolete paths only after checking callers. On hot paths, avoid repeated scans, copies, boxing and intermediate collections; use the simplest form that fits the input. Back a speed or allocation claim with comparable before/after runs, workload, environment and measurement method. Preserve existing observable behavior unless the change is intentional, tested and explained in [migration](../../docs/MIGRATION.md).
 
+Apply the [documentation checklist](../documentation/SKILL.md#before-each-commit) in the same commit when ownership, public contracts or reported quality results change.
+
 ## Quality gates and report
 
 [Detekt](https://github.com/detekt/detekt) checks design, complexity and risky patterns; [DiKTat](https://github.com/saveourtool/diktat) checks Kotlin style. Run the pinned `./gradlew --warning-mode all --continue qualityAnalysis qualityRegression`. Read `build/reports/quality/detekt.xml`, `diktat.xml` and the production comparator. Classifying a finding as carried over, toolchain-owned or deliberate does not exclude it from a strict report. Do not loosen rules, suppress findings, skip source sets or edit a baseline to accept new debt.

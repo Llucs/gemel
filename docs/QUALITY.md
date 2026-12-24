@@ -1,6 +1,6 @@
 # Engineering quality
 
-Use [the README](../README.md) for the build and published coordinates. This document explains what we check, why the checks are separate, and which measurements are comparable.
+Use [the README](../README.md#-installation) for the build and local Maven coordinates. The checked-in `repository/` holds the original 0.2.1 release. A build from `main` writes post-refactor artifacts to `build/bundle-repo/` with the same coordinates. Use one repository for those coordinates and record the artifact hash when results depend on the exact binary.
 
 ## Engineering standards
 
@@ -18,7 +18,13 @@ These decisions use the [Kotlin conventions](https://kotlinlang.org/docs/coding-
 
 Detekt 1.23.8 uses its bundled Kotlin 2.0.21 compiler. The project compiles with Kotlin 2.1.21, so the check is source analysis, not type-resolved verification. DiKTat 2.0.0 runs separately to avoid coupling either analyzer to the project's Kotlin or Android plugins. The tool repositories' implementations and tests informed this separation. Report outputs can include offending source paths; do not publish them as a substitute for the source or build results.
 
-The sources were checked with the same analyzer versions, task options and rule settings:
+### Current source checks
+
+The recorded post-refactor run on `main` (`a726c98`) found **6 Detekt findings** (five broad exception catches and one function-count finding for `GeminiGuest`) and **0 DiKTat findings**. The changed-production comparison against 0.1.23 reports **5 new or changed** and **1 preexisting** finding. Strict analysis and the comparator still fail. These are local counts. In the [GitHub Actions run for that revision](https://github.com/Llucs/gemel/actions/runs/51504437974), the JVM and packaged-consumer jobs passed and strict quality failed. See [current source validation](VALIDATION.md#current-source-validation) for what the tests covered.
+
+### Historical measurements
+
+The following releases were checked with the same analyzer versions, task options and rule settings:
 
 | Check | 0.1.22 all files | 0.1.23 all files | 0.1.24 all files | 0.1.25 all files | 0.1.25 production |
 |---|---:|---:|---:|---:|---:|
@@ -48,7 +54,7 @@ The baseline was generated from the delivered 0.1.23 source ZIP (`427688eb2fabcb
 
 The CLI separates argument parsing from startup. `ChatSession` owns turn state and `StreamState` owns response decoding. JVM and Android packaging remain separate. The public 0.2.0 API changes are documented in [Migration](MIGRATION.md). Tests exercise callback failure, protection against a second call during streaming and continued use after a failed turn. A rejected concurrent call no longer resets the previous result if the configured TTL expires during the active stream. A cancelled SSE output sink stops the response without a second write, while upstream errors keep their existing wire format. See [Validation](VALIDATION.md) for exact artifact checks and limits.
 
-When changing coordinates, prerequisites, public examples or sample behavior, update the [README](../README.md) and linked guide in the same change. Verify snippets in a separate consumer using `repository/` and run the local health check. Compile the live example without running it during offline checks. Record any newer live or device results separately. Update the [behavior coverage guide](BEHAVIOR.md) when tested contracts or verification limits change.
+When changing coordinates, prerequisites, public examples or sample behavior, update the [README](../README.md) and linked guide in the same change. Verify snippets in separate consumers against the exact artifacts you document, using `repository/` for the original release and `build/bundle-repo/` for current source builds. Run the local health check. Compile the live example without running it during offline checks. Record any newer live or device results separately. Update the [behavior coverage guide](BEHAVIOR.md) when tested contracts or verification limits change.
 
 ## Performance verification
 

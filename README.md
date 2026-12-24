@@ -19,7 +19,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Llucs/gemel/stargazers"><img src="https://img.shields.io/github/stars/Llucs/gemel?style=flat&amp;label=GitHub+Stars&amp;labelColor=3C4043&amp;color=1A73E8" alt="GitHub Stars" height="28"></a>
+  <a href="https://github.com/Llucs/gemel"><img src="https://img.shields.io/github/stars/Llucs/gemel?style=flat&amp;label=GitHub+Stars&amp;labelColor=3C4043&amp;color=1A73E8" alt="GitHub Stars" height="28"></a>
   <a href="https://github.com/Llucs/gemel/forks"><img src="https://img.shields.io/github/forks/Llucs/gemel?style=flat&amp;label=GitHub+Forks&amp;labelColor=3C4043&amp;color=1A73E8" alt="GitHub Forks" height="28"></a>
   <a href="https://github.com/Llucs/gemel/graphs/contributors"><img src="https://img.shields.io/github/contributors/Llucs/gemel?style=flat&amp;label=Contributors&amp;labelColor=3C4043&amp;color=1A73E8" alt="Contributors" height="28"></a>
   <a href="https://github.com/Llucs/gemel/issues"><img src="https://img.shields.io/github/issues-raw/Llucs/gemel?style=flat&amp;label=Open+Issues&amp;labelColor=3C4043&amp;color=1A73E8" alt="Open Issues" height="28"></a>
@@ -84,7 +84,9 @@ Gemel is a Kotlin library for applications that need to work with the **Gemini W
 
 ### 1. Add the local repository
 
-The distribution includes a **local Maven repository** named `repository/`. Copy it to your project's root and add it to `dependencyResolutionManagement.repositories` in `settings.gradle.kts`:
+The distribution includes a **local Maven repository** named `repository/`. It holds the released 0.2.1 JAR and AAR, built before the source refactor now on `main`. A build from `main` writes different binaries to `build/bundle-repo/` under the same 0.2.1 coordinates. Pick one repository for these coordinates and record which artifact you test.
+
+To use the released package, copy `repository/` to your project's root and add it to `dependencyResolutionManagement.repositories` in `settings.gradle.kts`:
 
 ```kotlin
 maven { url = uri(rootDir.resolve("repository")) }
@@ -201,14 +203,14 @@ Use JDK 17 for Gradle. For Android builds, configure `ANDROID_HOME` and install 
 ./gradlew qualityRegression
 ```
 
-The publication tasks write to `build/bundle-repo/`. `qualityAnalysis` checks the source with pinned Detekt and DiKTat versions and writes reports to `build/reports/quality/`; it fails on findings. With Python 3.9 or later installed, `qualityRegression` checks changed Kotlin production files against the reviewed 0.1.23 baseline. A passing regression check does not mean the existing findings are gone. See [Engineering quality](docs/QUALITY.md) for configuration, known findings, and measurements. Live smoke tests are separate, opt-in tasks and use synthetic inputs.
+The publication tasks build the checkout into `build/bundle-repo/`; they do not update the released binaries in `repository/`. `qualityAnalysis` checks the source with pinned Detekt and DiKTat versions and writes reports to `build/reports/quality/`; it fails on findings. With Python 3.9 or later installed, `qualityRegression` checks changed Kotlin production files against the reviewed 0.1.23 baseline. A passing regression check does not mean the existing findings are gone. See [Engineering quality](docs/QUALITY.md#current-source-checks) for the latest recorded source findings and their scope. Live smoke tests are separate, opt-in tasks and use synthetic inputs.
 
 ## 📚 Status, privacy, and further reading
 
 - [Validation](docs/VALIDATION.md) distinguishes local tests, earlier live calls, Android build validation, and on-device observations. Building or shrinking an AAR is not an Android runtime test.
 - [Android guide](docs/ANDROID.md) describes the sample's file picker, timing panel, and diagnostics, and what still needs a device check.
 - [Behavior and coverage](docs/BEHAVIOR.md) documents supported contracts, how they are tested, and verification limits.
-- [0.2.1 checks and known limits](docs/RELEASE-0.2.1.md) explains the remaining static findings and verification boundaries.
+- [0.2.1 release notes](docs/RELEASE-0.2.1.md) describe the original package. See [current source validation](docs/VALIDATION.md#current-source-validation) for newer evidence.
 - [Migration](docs/MIGRATION.md) covers the 0.2.0 API changes, artifact names, and English diagnostics.
 - [Contributing](AGENTS.md) links build and review procedures, reusable skills, and [architecture decisions](docs/architecture/README.md).
 

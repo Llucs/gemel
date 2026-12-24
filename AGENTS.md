@@ -16,6 +16,12 @@ Use JDK 17 and the checked-in Gradle wrapper. Maven consumer bytecode targets Ja
 
 `verifyBehavior` uses committed fixtures and local fake backends. Use committed behavioral fixtures with paired inputs and expected outputs; add deterministic checks for new behavior or fixes. `:embedded:verifyListener` uses real loopback sockets. The Android consumer must resolve the published AAR rather than the source project. A build is not a device run. Keep normal verification offline with respect to Gemini Web; live tasks are opt-in and never run in CI.
 
+## Documentation is part of the change
+
+Every commit that changes behavior, public API, examples, structure, commands, artifact identity or reported results must update every affected document, snippet and source comment **in that same commit**. Internal refactors count when they change a documented owner, path or limitation. Do not defer the update to a follow-up or rewrite historical release evidence as current.
+
+Before committing, review the staged diff against the [documentation checklist](skills/documentation/SKILL.md#before-each-commit). Check `README.md`, all applicable guides and architecture pages in `docs/`, relevant `skills/`, examples, and affected KDoc or diagrams. Verify changed claims against the staged code, configuration or exact artifacts. Fix stale references before committing. In the handoff, list the docs updated, or state what you checked and why none were affected.
+
 ## Contribution rules
 
 - Write Gemel-owned code comments, docs, UI copy and diagnostics in English. Keep machine contract strings, genuine external text and meaningful locale fixtures unchanged. Update the migration guide for public API changes and record evidence or reasons for behavioral differences.

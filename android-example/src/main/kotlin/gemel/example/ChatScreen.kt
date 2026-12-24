@@ -47,7 +47,10 @@ internal fun Context.chatBubbleBackground(color: Int): GradientDrawable = Gradie
     cornerRadius = chatDp(BUBBLE_CORNER_DP).toFloat()
 }
 
-/** Owns view creation; the activity owns input events and chat state. */
+/**
+ * Creates views. ChatActivity coordinates the UI, ChatConversation owns the session,
+ * and ChatAttachments manages selected files.
+ */
 internal class ChatScreen(private val activity: Activity) {
     lateinit var transcript: LinearLayout
         private set

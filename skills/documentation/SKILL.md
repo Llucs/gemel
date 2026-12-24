@@ -5,6 +5,21 @@ description: Keep Gemel's README, examples, architecture, migration and behavior
 
 # Documentation
 
+## Before each commit
+
+Update every affected document and example in the same commit as the change it describes. Review the staged diff, search for old names and assertions, follow incoming links, and use this checklist:
+
+| If the change affects | Check and update as applicable |
+|---|---|
+| Public behavior, API, defaults or limits | `README.md`, `docs/BEHAVIOR.md`, `docs/MIGRATION.md`, affected guides, examples and public KDoc |
+| Findings, quality gates or tool warnings | README status links or claims, `docs/QUALITY.md`, and any affected scope in `docs/BEHAVIOR.md` |
+| Tests, fixtures or validation evidence | `docs/VALIDATION.md`, `docs/BEHAVIOR.md` and the affected platform guide; name the test and what it proves |
+| Packaging, versions, repositories or prerequisites | README Installation and Build, `docs/QUALITY.md`, migration and platform guides, and release notes when shipping a release |
+| Ownership, file paths or architectural boundaries | KDoc, source comments, `docs/architecture/`, README diagrams or layout, and references in other guides |
+| Commands, flags, task names or setup | README, affected guides, `AGENTS.md`, relevant skills and code snippets |
+
+Check changed links, render changed pages, copy and compile affected snippets, and run the checks that substantiate edited claims. Distinguish original release snapshots from current source and label results by revision and environment. If no docs are affected, state what you reviewed and why in the handoff. If a claim cannot be verified, qualify it or record the gap rather than making it current by assumption.
+
 ## README: orient, install, use, verify
 
 Start with the problem Gemel solves, who should use it, what JVM and Android support, and the unofficial guest-protocol limit. Describe implemented behavior only. Use [The Good Docs Project README guide](https://www.thegooddocsproject.dev/template/readme) to order information by the reader's first tasks: prerequisites, installation, configuration, a first successful run, then build and verification. State what success looks like. Clearly separate a local first check from an example that contacts Gemini Web.

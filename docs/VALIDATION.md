@@ -2,7 +2,16 @@
 
 A passing local test, a normal call to Gemini Web and a run on an Android device are different kinds of evidence. [Engineering quality](QUALITY.md) documents analysis and the local candidate benchmark. The [behavior and coverage guide](BEHAVIOR.md) lists the contracts under test and the limits of those checks.
 
-## Local regression and artifact checks
+## Current source validation
+
+These results refer to post-refactor `main` at `a726c98`, not the original 0.2.1 binaries in `repository/`.
+
+- `verifyBehavior` passed **1,091 assertions**. `GuestRequestWireTest.kt` checks all 80 positions in each of four serialized guest requests against committed fixtures. It validates the random UUID's position and format before normalizing only that value for byte comparison.
+- `:embedded:verifyListener` passed over real JVM loopback sockets with a controlled backend, including required authentication, body limits, progressive SSE and a redirect that preserves the raw query without mutating state.
+- The exact post-refactor JAR and the classes extracted from the AAR each passed **101 Java 11 contract cases**, plus targeted session-expiry and SSE checks. Selected public ABI checks passed. Independent JVM and Android consumers compiled the README examples; the local JVM example ran, and the live example was compiled only.
+- The Android sample resolved the freshly built AAR and passed compilation, R8 and release lint. The [GitHub Actions run](https://github.com/Llucs/gemel/actions/runs/51504437974) passed JVM contracts and packaged consumers; strict quality failed. [Engineering quality](QUALITY.md#current-source-checks) records the local findings separately. There was no new device run or live provider test.
+
+## Earlier local regression and artifact checks
 
 `verifyBehavior` exercises committed behavioral fixtures and local contracts. The suite covers prompts, history, artifacts, attachments, framing, diagnostics, CLI behavior and errors. It also exercises concurrent turns, rollback, limits and TTL. A check count is not a count of distinct features. `:embedded:verifyListener` uses real JVM loopback sockets with a controlled upstream and checks authentication, body limits and progressive SSE. The first delta reaches the client before the second delta is released by the upstream.
 
