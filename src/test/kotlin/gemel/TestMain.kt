@@ -110,6 +110,7 @@ private fun fixtureRegressions(fixture: JsonObject) {
     referenceLengthConstraints(fixture)
     referenceNestedToolHistory(fixture)
     referenceCandidatesAndWire(fixture)
+    verifyGuestRequestWire(::ok)
     referenceGuestCatalog(fixture)
     println(
         "PASS regression: ${fixture.prop("calls").arr().size} tool inputs, prompts," +
