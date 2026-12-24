@@ -20,7 +20,7 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      - run: ./gradlew --no-daemon --warning-mode all verifyBehavior :embedded:verifyListener installDist
+      - run: sh gradlew --no-daemon --warning-mode all verifyBehavior :embedded:verifyListener installDist
 
   strict-quality:
     runs-on: ubuntu-24.04
@@ -33,7 +33,7 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      - run: ./gradlew --no-daemon --warning-mode all --continue qualityAnalysis qualityRegression
+      - run: sh gradlew --no-daemon --warning-mode all --continue qualityAnalysis qualityRegression
 
   packaged-consumers:
     runs-on: ubuntu-24.04
@@ -47,11 +47,25 @@ jobs:
           distribution: temurin
           java-version: '17'
       - name: Install SDK packages
-        run: sdkmanager 'platform-tools' 'platforms;android-35' 'build-tools;35.0.0'
+        shell: bash
+        run: |
+          sdk_root="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+          if [[ -z "$sdk_root" ]]; then
+            echo "::error::Android SDK root is not set on this runner."
+            exit 1
+          fi
+          sdkmanager="$sdk_root/cmdline-tools/latest/bin/sdkmanager"
+          if [[ ! -x "$sdkmanager" ]]; then
+            echo "::error::Android SDK Manager not found at $sdkmanager"
+            exit 1
+          fi
+          "$sdkmanager" --sdk_root="$sdk_root" --licenses < <(yes)
+          "$sdkmanager" --sdk_root="$sdk_root" --install \
+            'platform-tools' 'platforms;android-35' 'build-tools;35.0.0'
       - name: Build local Maven artifacts
         id: package
         run: |
-          ./gradlew --no-daemon --warning-mode all -PwithAndroid=true \
+          sh gradlew --no-daemon --warning-mode all -PwithAndroid=true \
             publishJvmPublicationToBundleRepository :android:publishAndroidReleasePublicationToBundleRepository
       - name: Check exact artifact ABI
         shell: bash
@@ -68,7 +82,7 @@ jobs:
       - name: Compile sample against the published AAR, run R8 and lint
         if: ${{ !cancelled() && steps.package.outcome == 'success' }}
         run: |
-          ./gradlew --no-daemon --warning-mode all --continue -PwithAndroid=true \
+          sh gradlew --no-daemon --warning-mode all --continue -PwithAndroid=true \
             -PpublishedAndroid=true -PminifiedAndroid=true \
             :android-example:compileReleaseKotlin :android-example:compileDebugAndroidTestKotlin \
             :android-example:minifyReleaseWithR8 :android-example:lintRelease
