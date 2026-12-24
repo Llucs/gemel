@@ -6,30 +6,11 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Llucs/gemel/actions/workflows/verify.yml"><img src="https://img.shields.io/github/actions/workflow/status/Llucs/gemel/verify.yml?style=flat&amp;label=Build+Status&amp;labelColor=3C4043&amp;branch=main&amp;event=push" alt="Build Status" height="28"></a>
-  <a href="https://github.com/Llucs/gemel/actions/workflows/verify.yml"><img src="https://img.shields.io/github/check-runs/Llucs/gemel/main?style=flat&amp;label=Tests+Passing&amp;labelColor=3C4043&amp;nameFilter=jvm-contracts" alt="Tests Passing" height="28"></a>
-  <a href="https://github.com/Llucs/gemel/actions/workflows/verify.yml"><img src="https://img.shields.io/github/check-runs/Llucs/gemel/main?style=flat&amp;label=Detekt+%2F+Quality&amp;labelColor=3C4043&amp;nameFilter=strict-quality" alt="Detekt / Quality" height="28"></a>
-</p>
-
-<p align="center">
-  <a href="#-quick-start"><img src="https://img.shields.io/badge/dynamic/regex?style=flat&amp;label=Kotlin&amp;labelColor=3C4043&amp;url=https%3A%2F%2Fraw.githubusercontent.com%2FLlucs%2Fgemel%2Fmain%2Fbuild.gradle.kts&amp;search=kotlin%5C%28%22jvm%22%5C%29+version+%22%28%5B0-9%5D%5BA-Za-z0-9.%2B-%5D%2A%29%22&amp;replace=%241&amp;color=9334E6" alt="Kotlin" height="28"></a>
-  <a href="#-installation"><img src="https://img.shields.io/badge/dynamic/regex?style=flat&amp;label=Android+Compatible&amp;labelColor=3C4043&amp;url=https%3A%2F%2Fraw.githubusercontent.com%2FLlucs%2Fgemel%2Fmain%2Fandroid%2Fbuild.gradle.kts&amp;search=minSdk%5Cs%2A%3D%5Cs%2A%28%5B0-9%5D%2B%29&amp;replace=API+%241%2B&amp;color=137333" alt="Android Compatible" height="28"></a>
-  <a href="#-installation"><img src="https://img.shields.io/badge/dynamic/regex?style=flat&amp;label=JVM+Compatible&amp;labelColor=3C4043&amp;url=https%3A%2F%2Fraw.githubusercontent.com%2FLlucs%2Fgemel%2Fmain%2Fbuild.gradle.kts&amp;search=options%5C.release%5C.set%5C%28%28%5B0-9%5D%2B%29%5C%29&amp;replace=Java+%241%2B&amp;color=1A73E8" alt="JVM Compatible" height="28"></a>
-  <a href="#-build-and-verify"><img src="https://img.shields.io/badge/dynamic/regex?style=flat&amp;label=Gradle&amp;labelColor=3C4043&amp;url=https%3A%2F%2Fraw.githubusercontent.com%2FLlucs%2Fgemel%2Fmain%2Fgradle%2Fwrapper%2Fgradle-wrapper.properties&amp;search=gradle-%28%5B0-9%5D%5BA-Za-z0-9.%2B-%5D%2A%29-%28%3F%3Abin%7Call%29%5C.zip&amp;replace=%241&amp;color=137333" alt="Gradle" height="28"></a>
-</p>
-
-<p align="center">
-  <a href="https://github.com/Llucs/gemel"><img src="https://img.shields.io/github/stars/Llucs/gemel?style=flat&amp;label=GitHub+Stars&amp;labelColor=3C4043&amp;color=1A73E8" alt="GitHub Stars" height="28"></a>
-  <a href="https://github.com/Llucs/gemel/forks"><img src="https://img.shields.io/github/forks/Llucs/gemel?style=flat&amp;label=GitHub+Forks&amp;labelColor=3C4043&amp;color=1A73E8" alt="GitHub Forks" height="28"></a>
-  <a href="https://github.com/Llucs/gemel/graphs/contributors"><img src="https://img.shields.io/github/contributors/Llucs/gemel?style=flat&amp;label=Contributors&amp;labelColor=3C4043&amp;color=1A73E8" alt="Contributors" height="28"></a>
-  <a href="https://github.com/Llucs/gemel/issues"><img src="https://img.shields.io/github/issues-raw/Llucs/gemel?style=flat&amp;label=Open+Issues&amp;labelColor=3C4043&amp;color=1A73E8" alt="Open Issues" height="28"></a>
-</p>
-
-<p align="center">
-  <a href="https://github.com/Llucs/gemel/pulls"><img src="https://img.shields.io/github/issues-pr-raw/Llucs/gemel?style=flat&amp;label=Pull+Requests&amp;labelColor=3C4043&amp;color=1A73E8" alt="Pull Requests" height="28"></a>
-  <a href="https://github.com/Llucs/gemel/commits/main/"><img src="https://img.shields.io/github/last-commit/Llucs/gemel/main?style=flat&amp;label=Last+Commit&amp;labelColor=3C4043&amp;color=5F6368" alt="Last Commit" height="28"></a>
-  <a href="https://github.com/Llucs/gemel"><img src="https://img.shields.io/github/repo-size/Llucs/gemel?style=flat&amp;label=Repository+Size&amp;labelColor=3C4043&amp;color=5F6368" alt="Repository Size" height="28"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/github/license/Llucs/gemel?style=flat&amp;label=License&amp;labelColor=3C4043&amp;color=5F6368" alt="License" height="28"></a>
+  <a href="https://github.com/Llucs/gemel/actions/workflows/verify.yml"><img src="https://img.shields.io/github/check-runs/Llucs/gemel/main?style=flat&amp;label=Tests&amp;labelColor=3C4043&amp;nameFilter=jvm-contracts" alt="Tests" height="28"></a>
+  <a href="https://github.com/Llucs/gemel/actions/workflows/verify.yml"><img src="https://img.shields.io/github/check-runs/Llucs/gemel/main?style=flat&amp;label=Quality&amp;labelColor=3C4043&amp;nameFilter=strict-quality" alt="Quality" height="28"></a>
+  <a href="#-quick-start"><img src="https://img.shields.io/badge/dynamic/regex?style=flat&amp;label=Kotlin&amp;labelColor=3C4043&amp;url=https%3A%2F%2Fraw.githubusercontent.com%2FLlucs%2Fgemel%2Fmain%2Fbuild.gradle.kts&amp;search=kotlin%5C%28%22jvm%22%5C%29+version+%22%28%5B0-9%5D%5BA-Za-z0-9.%2B-%5D%2A%29%22&amp;replace=%241&amp;color=137333" alt="Kotlin" height="28"></a>
+  <a href="#-installation"><img src="https://img.shields.io/badge/dynamic/regex?style=flat&amp;label=Android&amp;labelColor=3C4043&amp;url=https%3A%2F%2Fraw.githubusercontent.com%2FLlucs%2Fgemel%2Fmain%2Fandroid%2Fbuild.gradle.kts&amp;search=minSdk%5Cs%2A%3D%5Cs%2A%28%5B0-9%5D%2B%29&amp;replace=API+%241%2B&amp;color=137333" alt="Android Compatible" height="28"></a>
+  <a href="#-installation"><img src="https://img.shields.io/badge/dynamic/regex?style=flat&amp;label=JVM&amp;labelColor=3C4043&amp;url=https%3A%2F%2Fraw.githubusercontent.com%2FLlucs%2Fgemel%2Fmain%2Fbuild.gradle.kts&amp;search=options%5C.release%5C.set%5C%28%28%5B0-9%5D%2B%29%5C%29&amp;replace=Java+%241%2B&amp;color=137333" alt="JVM Compatible" height="28"></a>
 </p>
 
 <p align="center">
