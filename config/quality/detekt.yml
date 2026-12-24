@@ -1,0 +1,18 @@
+config:
+  validation: true
+complexity:
+  active: true
+  CyclomaticComplexMethod:
+    active: true
+    threshold: 15
+  LongMethod:
+    active: true
+    threshold: 60
+exceptions:
+  active: true
+  SwallowedException:
+    active: true
+style:
+  active: true
+  MaxLineLength:
+    active: false

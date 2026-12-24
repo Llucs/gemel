@@ -1,0 +1,144 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "io.gemel",
+    "module": "gemel-kotlin",
+    "version": "0.2.1",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "8.14.3"
+    }
+  },
+  "variants": [
+    {
+      "name": "apiElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.environment": "standard-jvm",
+        "org.gradle.jvm.version": 11,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-api",
+        "org.jetbrains.kotlin.platform.type": "jvm"
+      },
+      "dependencies": [
+        {
+          "group": "com.google.code.gson",
+          "module": "gson",
+          "version": {
+            "requires": "2.13.2"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.1.21"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "gemel-kotlin-0.2.1.jar",
+          "url": "gemel-kotlin-0.2.1.jar",
+          "size": 334674,
+          "sha512": "29fbebf4fd3834711e6c1316d7b09d036d0b4a7656edb601c311cb2e5a51bdf06698b0c67c358907281825546af44930da04be4f3eb84e99ef484522c6ec641b",
+          "sha256": "482c3d39b4f5e0183fa267102e8c5f16cbc04db82a9f153333948c821db9c45b",
+          "sha1": "e6d46181bbfe29c77b5fba0ba5242b553a7acaaa",
+          "md5": "4e5117f228fbde1799cc7022f75594d4"
+        }
+      ]
+    },
+    {
+      "name": "runtimeElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.environment": "standard-jvm",
+        "org.gradle.jvm.version": 11,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-runtime",
+        "org.jetbrains.kotlin.platform.type": "jvm"
+      },
+      "dependencies": [
+        {
+          "group": "com.squareup.okhttp3",
+          "module": "okhttp",
+          "version": {
+            "requires": "4.12.0"
+          }
+        },
+        {
+          "group": "org.apache.commons",
+          "module": "commons-compress",
+          "version": {
+            "requires": "1.28.0"
+          }
+        },
+        {
+          "group": "org.tukaani",
+          "module": "xz",
+          "version": {
+            "requires": "1.10"
+          }
+        },
+        {
+          "group": "org.jsoup",
+          "module": "jsoup",
+          "version": {
+            "requires": "1.21.1"
+          }
+        },
+        {
+          "group": "com.google.code.gson",
+          "module": "gson",
+          "version": {
+            "requires": "2.13.2"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.1.21"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "gemel-kotlin-0.2.1.jar",
+          "url": "gemel-kotlin-0.2.1.jar",
+          "size": 334674,
+          "sha512": "29fbebf4fd3834711e6c1316d7b09d036d0b4a7656edb601c311cb2e5a51bdf06698b0c67c358907281825546af44930da04be4f3eb84e99ef484522c6ec641b",
+          "sha256": "482c3d39b4f5e0183fa267102e8c5f16cbc04db82a9f153333948c821db9c45b",
+          "sha1": "e6d46181bbfe29c77b5fba0ba5242b553a7acaaa",
+          "md5": "4e5117f228fbde1799cc7022f75594d4"
+        }
+      ]
+    },
+    {
+      "name": "sourcesElements",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "gemel-kotlin-0.2.1-sources.jar",
+          "url": "gemel-kotlin-0.2.1-sources.jar",
+          "size": 63705,
+          "sha512": "ce74639672d9b2d8d27c12e8f2ba9a67ca6d7277b253aae8bafb80fa8e4a01eeac023b9b4c6dcc0559240580e9c72212d54c54816d143781715cdf07e12eecf2",
+          "sha256": "6963f77afd0c66fd10eb7e97597b81e40498f5c7260f88a53249a003ee76388b",
+          "sha1": "36bb47c76a64e417b2df18d61ced3ca92c646eb9",
+          "md5": "b530a7db927ee031d1272e0353e13de3"
+        }
+      ]
+    }
+  ]
+}

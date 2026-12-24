@@ -1,0 +1,74 @@
+name: Verify Gemel
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  jvm-contracts:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - run: ./gradlew --no-daemon --warning-mode all verifyBehavior :embedded:verifyListener installDist
+
+  strict-quality:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - run: ./gradlew --no-daemon --warning-mode all --continue qualityAnalysis qualityRegression
+
+  packaged-consumers:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Install SDK packages
+        run: sdkmanager 'platform-tools' 'platforms;android-35' 'build-tools;35.0.0'
+      - name: Build local Maven artifacts
+        id: package
+        run: |
+          ./gradlew --no-daemon --warning-mode all -PwithAndroid=true \
+            publishJvmPublicationToBundleRepository :android:publishAndroidReleasePublicationToBundleRepository
+      - name: Check exact artifact ABI
+        shell: bash
+        run: |
+          jars=(build/bundle-repo/io/gemel/gemel-kotlin/*/gemel-kotlin-*.jar)
+          aars=(build/bundle-repo/io/gemel/gemel-android/*/gemel-android-*.aar)
+          binaries=()
+          for jar in "${jars[@]}"; do
+            [[ "$jar" == *-sources.jar ]] || binaries+=("$jar")
+          done
+          test "${#binaries[@]}" -eq 1 && test "${#aars[@]}" -eq 1
+          sha256sum "${binaries[0]}" "${aars[0]}"
+          python3 scripts/check_public_abi.py "${binaries[0]}" "${aars[0]}"
+      - name: Compile sample against the published AAR, run R8 and lint
+        if: ${{ !cancelled() && steps.package.outcome == 'success' }}
+        run: |
+          ./gradlew --no-daemon --warning-mode all --continue -PwithAndroid=true \
+            -PpublishedAndroid=true -PminifiedAndroid=true \
+            :android-example:compileReleaseKotlin :android-example:compileDebugAndroidTestKotlin \
+            :android-example:minifyReleaseWithR8 :android-example:lintRelease

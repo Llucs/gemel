@@ -1,0 +1,148 @@
+# DiKTat enables omitted rules by default. Keep this allowlist explicit.
+- name: DIKTAT_COMMON
+  enabled: true
+  configuration:
+    domainName: gemel
+    testDirs: test
+- name: FILE_WILDCARD_IMPORTS
+  enabled: true
+  configuration:
+    allowedWildcards: ''
+- name: FILE_UNORDERED_IMPORTS
+  enabled: true
+  configuration:
+    useRecommendedImportsOrder: true
+- name: MORE_THAN_ONE_STATEMENT_PER_LINE
+  enabled: true
+- name: LONG_LINE
+  enabled: true
+  configuration:
+    lineLength: '120'
+- name: WRONG_WHITESPACE
+  enabled: true
+
+- { name: ANNOTATION_NEW_LINE, enabled: false }
+- { name: AVOID_NESTED_FUNCTIONS, enabled: false }
+- { name: AVOID_NULL_CHECKS, enabled: false }
+- { name: AVOID_USING_UTILITY_CLASS, enabled: false }
+- { name: BACKTICKS_PROHIBITED, enabled: false }
+- { name: BLANK_LINE_BETWEEN_PROPERTIES, enabled: false }
+- { name: BRACES_BLOCK_STRUCTURE_ERROR, enabled: false }
+- { name: CLASS_NAME_INCORRECT, enabled: false }
+- { name: CLASS_SHOULD_NOT_BE_ABSTRACT, enabled: false }
+- { name: COLLAPSE_IF_STATEMENTS, enabled: false }
+- { name: COMMENTED_BY_KDOC, enabled: false }
+- { name: COMMENTED_OUT_CODE, enabled: false }
+- { name: COMMENT_WHITE_SPACE, enabled: false }
+- { name: COMPACT_OBJECT_INITIALIZATION, enabled: false }
+- { name: COMPLEX_BOOLEAN_EXPRESSION, enabled: false }
+- { name: COMPLEX_EXPRESSION, enabled: false }
+- { name: CONFUSING_IDENTIFIER_NAMING, enabled: false }
+- { name: CONSTANT_UPPERCASE, enabled: false }
+- { name: CONVENTIONAL_RANGE, enabled: false }
+- { name: CUSTOM_GETTERS_SETTERS, enabled: false }
+- { name: CUSTOM_LABEL, enabled: false }
+- { name: DEBUG_PRINT, enabled: false }
+- { name: EMPTY_BLOCK_STRUCTURE_ERROR, enabled: false }
+- { name: EMPTY_PRIMARY_CONSTRUCTOR, enabled: false }
+- { name: ENUMS_SEPARATED, enabled: false }
+- { name: ENUM_VALUE, enabled: false }
+- { name: EXCEPTION_SUFFIX, enabled: false }
+- { name: EXTENSION_FUNCTION_SAME_SIGNATURE, enabled: false }
+- { name: EXTENSION_FUNCTION_WITH_CLASS, enabled: false }
+- { name: FILE_CONTAINS_ONLY_COMMENTS, enabled: false }
+- { name: FILE_INCORRECT_BLOCKS_ORDER, enabled: false }
+- { name: FILE_IS_TOO_LONG, enabled: false }
+- { name: FILE_NAME_INCORRECT, enabled: false }
+- { name: FILE_NAME_MATCH_CLASS, enabled: false }
+- { name: FILE_NO_BLANK_LINE_BETWEEN_BLOCKS, enabled: false }
+- { name: FIRST_COMMENT_NO_BLANK_LINE, enabled: false }
+- { name: FLOAT_IN_ACCURATE_CALCULATIONS, enabled: false }
+- { name: FUNCTION_BOOLEAN_PREFIX, enabled: false }
+- { name: FUNCTION_NAME_INCORRECT_CASE, enabled: false }
+- { name: GENERIC_NAME, enabled: false }
+- { name: GENERIC_VARIABLE_WRONG_DECLARATION, enabled: false }
+- { name: HEADER_MISSING_IN_NON_SINGLE_CLASS_FILE, enabled: false }
+- { name: HEADER_MISSING_OR_WRONG_COPYRIGHT, enabled: false }
+- { name: HEADER_NOT_BEFORE_PACKAGE, enabled: false }
+- { name: HEADER_WRONG_FORMAT, enabled: false }
+- { name: IDENTIFIER_LENGTH, enabled: false }
+- { name: IF_ELSE_COMMENTS, enabled: false }
+- { name: INCORRECT_PACKAGE_SEPARATOR, enabled: false }
+- { name: INLINE_CLASS_CAN_BE_USED, enabled: false }
+- { name: INVERSE_FUNCTION_PREFERRED, enabled: false }
+- { name: KDOC_CONTAINS_DATE_OR_AUTHOR, enabled: false }
+- { name: KDOC_DUPLICATE_PROPERTY, enabled: false }
+- { name: KDOC_EMPTY_KDOC, enabled: false }
+- { name: KDOC_EXTRA_PROPERTY, enabled: false }
+- { name: KDOC_NEWLINES_BEFORE_BASIC_TAGS, enabled: false }
+- { name: KDOC_NO_CLASS_BODY_PROPERTIES_IN_HEADER, enabled: false }
+- { name: KDOC_NO_CONSTRUCTOR_PROPERTY, enabled: false }
+- { name: KDOC_NO_CONSTRUCTOR_PROPERTY_WITH_COMMENT, enabled: false }
+- { name: KDOC_NO_DEPRECATED_TAG, enabled: false }
+- { name: KDOC_NO_EMPTY_TAGS, enabled: false }
+- { name: KDOC_NO_NEWLINES_BETWEEN_BASIC_TAGS, enabled: false }
+- { name: KDOC_NO_NEWLINE_AFTER_SPECIAL_TAGS, enabled: false }
+- { name: KDOC_TRIVIAL_KDOC_ON_FUNCTION, enabled: false }
+- { name: KDOC_WITHOUT_PARAM_TAG, enabled: false }
+- { name: KDOC_WITHOUT_RETURN_TAG, enabled: false }
+- { name: KDOC_WITHOUT_THROWS_TAG, enabled: false }
+- { name: KDOC_WRONG_SPACES_AFTER_TAG, enabled: false }
+- { name: KDOC_WRONG_TAGS_ORDER, enabled: false }
+- { name: LAMBDA_IS_NOT_LAST_PARAMETER, enabled: false }
+- { name: LOCAL_VARIABLE_EARLY_DECLARATION, enabled: false }
+- { name: LONG_NUMERICAL_VALUES_SEPARATED, enabled: false }
+- { name: MAGIC_NUMBER, enabled: false }
+- { name: MISSING_KDOC_CLASS_ELEMENTS, enabled: false }
+- { name: MISSING_KDOC_ON_FUNCTION, enabled: false }
+- { name: MISSING_KDOC_TOP_LEVEL, enabled: false }
+- { name: MULTIPLE_INIT_BLOCKS, enabled: false }
+- { name: NESTED_BLOCK, enabled: false }
+- { name: NO_BRACES_IN_CONDITIONALS_AND_LOOPS, enabled: false }
+- { name: NO_CORRESPONDING_PROPERTY, enabled: false }
+- { name: NULLABLE_PROPERTY_TYPE, enabled: false }
+- { name: OBJECT_IS_PREFERRED, enabled: false }
+- { name: OBJECT_NAME_INCORRECT, enabled: false }
+- { name: PACKAGE_NAME_INCORRECT_CASE, enabled: false }
+- { name: PACKAGE_NAME_INCORRECT_PATH, enabled: false }
+- { name: PACKAGE_NAME_INCORRECT_PREFIX, enabled: false }
+- { name: PACKAGE_NAME_INCORRECT_SYMBOLS, enabled: false }
+- { name: PACKAGE_NAME_MISSING, enabled: false }
+- { name: PARAMETER_NAME_IN_OUTER_LAMBDA, enabled: false }
+- { name: PREVIEW_ANNOTATION, enabled: false }
+- { name: REDUNDANT_SEMICOLON, enabled: false }
+- { name: RUN_BLOCKING_INSIDE_ASYNC, enabled: false }
+- { name: RUN_IN_SCRIPT, enabled: false }
+- { name: SAY_NO_TO_VAR, enabled: false }
+- { name: SINGLE_CONSTRUCTOR_SHOULD_BE_PRIMARY, enabled: false }
+- { name: SMART_CAST_NEEDED, enabled: false }
+- { name: STRING_CONCATENATION, enabled: false }
+- { name: STRING_TEMPLATE_CURLY_BRACES, enabled: false }
+- { name: STRING_TEMPLATE_QUOTES, enabled: false }
+- { name: TOO_LONG_FUNCTION, enabled: false }
+- { name: TOO_MANY_BLANK_LINES, enabled: false }
+- { name: TOO_MANY_CONSECUTIVE_SPACES, enabled: false }
+- { name: TOO_MANY_LINES_IN_LAMBDA, enabled: false }
+- { name: TOO_MANY_PARAMETERS, enabled: false }
+- { name: TOP_LEVEL_ORDER, enabled: false }
+- { name: TRAILING_COMMA, enabled: false }
+- { name: TRIVIAL_ACCESSORS_ARE_NOT_RECOMMENDED, enabled: false }
+- { name: TYPEALIAS_NAME_INCORRECT_CASE, enabled: false }
+- { name: TYPE_ALIAS, enabled: false }
+- { name: UNUSED_IMPORT, enabled: false }
+- { name: USELESS_SUPERTYPE, enabled: false }
+- { name: USE_DATA_CLASS, enabled: false }
+- { name: USE_LAST_INDEX, enabled: false }
+- { name: VARIABLE_HAS_PREFIX, enabled: false }
+- { name: VARIABLE_NAME_INCORRECT, enabled: false }
+- { name: VARIABLE_NAME_INCORRECT_FORMAT, enabled: false }
+- { name: WHEN_WITHOUT_ELSE, enabled: false }
+- { name: WRONG_COPYRIGHT_YEAR, enabled: false }
+- { name: WRONG_DECLARATIONS_ORDER, enabled: false }
+- { name: WRONG_INDENTATION, enabled: false }
+- { name: WRONG_MULTIPLE_MODIFIERS_ORDER, enabled: false }
+- { name: WRONG_NAME_OF_VARIABLE_INSIDE_ACCESSOR, enabled: false }
+- { name: WRONG_NEWLINES, enabled: false }
+- { name: WRONG_NEWLINES_AROUND_KDOC, enabled: false }
+- { name: WRONG_ORDER_IN_CLASS_LIKE_STRUCTURES, enabled: false }
+- { name: WRONG_OVERLOADING_FUNCTION_ARGUMENTS, enabled: false }
